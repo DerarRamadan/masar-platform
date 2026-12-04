@@ -25,7 +25,7 @@ const IMPORT_OPTIONS: SelectOption[] = [
 function parseCsvRows(text: string): Record<string, string>[] {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   if (lines.length < 2) return [];
-  const headers = lines[0].split(',').map((h) => h.trim());
+  const headers = (lines[0] ?? '').split(',').map((h) => h.trim());
   return lines.slice(1).map((line) => {
     const vals = line.split(',').map((v) => v.trim());
     return headers.reduce<Record<string, string>>((acc, h, i) => ({ ...acc, [h]: vals[i] ?? '' }), {});

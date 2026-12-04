@@ -1,8 +1,8 @@
 import { Link } from 'react-router';
 import { ArrowLeft, CalendarClock, CheckSquare, FilePlus2, MessageCircle, UserCheck } from 'lucide-react';
 import { MasarBadge, MasarButton, MasarCard, MasarPageHeader, MasarThesisStepper, type StepperStage } from '@/components/masar';
-import { buildFourStageThesisSteps, computeThesisDelayDays } from '@/domain/rules';
-import { THESIS_STAGE_LABELS } from '@/domain/schemas';
+import { computeThesisDelayDays } from '@/domain/rules';
+import { THESIS_STAGE_LABELS, type ThesisStage } from '@/domain/schemas';
 import { useFacultyList, useRooms, useScheduleSlots, useStudentsList, useThesesList } from '@/hooks/queries/useMasarQueries';
 import { buildWhatsAppUrl, formatArabicDate, getArabicMonogram } from '@/lib/utils';
 import { useUiStore } from '@/stores/useUiStore';

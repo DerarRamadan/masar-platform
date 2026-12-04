@@ -126,7 +126,7 @@ export function StudentAdvisorExplorerPage() {
             <MasarSupervisorCombobox label="الرغبة الأولى — المشرف المقترح (1)" supervisors={supervisorOptions} value={draft.pref1} onChange={(v) => setDraft((d) => ({ ...d, pref1: v }))} />
             <MasarSupervisorCombobox label="الرغبة الثانية — المشرف البديل (2)" supervisors={supervisorOptions} value={draft.pref2} onChange={(v) => setDraft((d) => ({ ...d, pref2: v }))} />
             <MasarSupervisorCombobox label="الرغبة الثالثة — المشرف البديل (3)" supervisors={supervisorOptions} value={draft.pref3} onChange={(v) => setDraft((d) => ({ ...d, pref3: v }))} />
-            <MasarDropzone label="ملف خطة البحث (نموذج 13 PDF)" accept=".pdf" selectedFileName={file?.name} selectedFileSize={file?.size} onFileSelect={(f) => setFile({ name: f.name, size: f.size })} onClear={() => setFile(null)} />
+            <MasarDropzone label="ملف خطة البحث (نموذج 13 PDF)" accept=".pdf" selectedFileName={file?.name} selectedFileSize={file ? `${(file.size / 1024).toFixed(1)} KB` : undefined} onFileSelect={(f) => setFile({ name: f.name, size: f.size })} onClear={() => setFile(null)} />
             {formError && <p className="text-body-sm font-medium text-status-full-cap">{formError}</p>}
             {submitted && <p className="inline-flex items-center gap-1.5 text-body-sm font-medium text-status-available"><CheckCircle2 className="h-4 w-4" strokeWidth={1.6} />تم إرسال نموذج 13 وإدراج رغباتك في حوض المطابقة الذكية.</p>}
             <MasarButton type="submit" fullWidth disabled={createProposal.isPending} leadingIcon={<Send className="h-4 w-4" strokeWidth={1.6} />}>

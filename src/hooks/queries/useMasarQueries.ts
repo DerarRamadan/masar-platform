@@ -13,6 +13,8 @@ import {
   type SubmitForm19Input,
   type ToggleForm6FreezeInput,
   type UpdateExternalQuotaInput,
+  type UpdateFacultySelfProfileInput,
+  type UpdateSystemSettingsInput,
 } from '@/repositories';
 import { masarKeys } from './queryKeys';
 

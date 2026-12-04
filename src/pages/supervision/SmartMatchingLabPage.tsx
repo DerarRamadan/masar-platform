@@ -43,7 +43,7 @@ export function SmartMatchingLabPage() {
   const facultyMap = useMemo(() => new Map(faculty.map((f) => [f.id, f])), [faculty]);
 
   const candidates = useMemo<MatchCandidate[]>(() => recommendations
-    .map((rec) => {
+    .map((rec): MatchCandidate | null => {
       const fac = facultyMap.get(rec.facultyId);
       if (!fac) return null;
       return {
@@ -52,7 +52,7 @@ export function SmartMatchingLabPage() {
         assignmentRank: rec.algorithmRank, algorithmLabel: 'Hungarian',
         sharedKeywords: rec.matchedKeywords, localActiveCount: fac.localActiveCount,
         externalActiveCount: fac.externalActiveCount, rationale: rec.explanation,
-      } satisfies MatchCandidate;
+      };
     })
     .filter((c): c is MatchCandidate => c !== null)
     .sort((a, b) => a.assignmentRank - b.assignmentRank), [recommendations, facultyMap]);

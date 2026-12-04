@@ -6,7 +6,7 @@ import {
   MasarForm10Evaluator, MasarPageHeader, MasarStatCard, MasarThesisStepper,
   type Form10Decision as UiForm10Decision, type StepperStage,
 } from '@/components/masar';
-import { buildFourStageThesisSteps, computeBlindReviewCountdown, computeThesisDelayDays } from '@/domain/rules';
+import { computeBlindReviewCountdown, computeThesisDelayDays } from '@/domain/rules';
 import { THESIS_STAGE_LABELS, type Form10Decision as DomainForm10Decision, type ThesisStage } from '@/domain/schemas';
 import {
   useBlindReviewsList, useFacultyList, useStudentsList, useSubmitForm10,

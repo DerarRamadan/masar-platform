@@ -20,6 +20,7 @@ import {
   type MasarDatabaseState,
   type MatchRecommendation,
   type Student,
+  type SystemSettings,
   type Thesis,
   type ThesisStage,
 } from '@/domain/schemas';
@@ -1098,7 +1099,7 @@ export class MockMasarRepository implements IMasarRepository {
   }
 
   async updateFacultySelfProfile(input: UpdateFacultySelfProfileInput): Promise<FacultyMember> {
-    const db = this.load();
+    const db = this.loadState();
     const member = db.faculty.find((f) => f.id === input.facultyId);
     if (!member) {
       throw new Error('لم يتم العثور على ملف عضو هيئة التدريس.');
@@ -1118,7 +1119,7 @@ export class MockMasarRepository implements IMasarRepository {
       updatedAt: nowIso(),
     };
     db.faculty = db.faculty.map((f) => (f.id === member.id ? updated : f));
-    this.appendAudit(db, {
+    this.appendAuditLog(db, {
       actorName: updated.fullName,
       actorRole: 'faculty',
       action: 'تحديث الملف الأكاديمي ونصاب الإشراف الخارجي',
@@ -1126,22 +1127,22 @@ export class MockMasarRepository implements IMasarRepository {
       entityId: updated.id,
       details: `التخصصات: ${updated.specializations.join('، ')} | النصاب: ${updated.localActiveCount + updated.externalActiveCount}/${cap}`,
     });
-    this.save(db);
+    this.saveState(db);
     return updated;
   }
 
   async getSystemSettings(): Promise<SystemSettings> {
-    return this.load().settings;
+    return this.loadState().settings;
   }
 
   async updateSystemSettings(input: UpdateSystemSettingsInput): Promise<SystemSettings> {
-    const db = this.load();
+    const db = this.loadState();
     const updated: SystemSettings = {
       ...input,
       updatedAt: nowIso(),
     };
     db.settings = updated;
-    this.appendAudit(db, {
+    this.appendAuditLog(db, {
       actorName: 'د. زايد العربي خليفة',
       actorRole: 'coordinator',
       action: 'تحديث الثوابت الأكاديمية وإعدادات النظام',
@@ -1149,7 +1150,7 @@ export class MockMasarRepository implements IMasarRepository {
       entityId: 'system-settings',
       details: `الفصل: ${updated.activeSemester} | السقف الوطني: ${updated.nationalSupervisionCap} | التحكيم السري: ${updated.blindReviewWindowDays} يوماً`,
     });
-    this.save(db);
+    this.saveState(db);
     return updated;
   }
 

@@ -65,34 +65,34 @@ const ROLE_META: Record<DemoRoleKey, { name: string; subtitle: string }> = {
 function getNavItems(role: DemoRoleKey): NavItem[] {
   if (role === 'student') {
     return [
-      { id: 'student-dash', label: 'لوحة الطالب', path: '/dashboard/student', icon: <LayoutDashboard className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
-      { id: 'student-advisors', label: 'استكشاف المشرفين ونموذج 13', path: '/supervision/student-advisors', icon: <Users className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
-      { id: 'student-defense', label: 'المناقشة والتعديلات', path: '/scheduling/student-defense', icon: <GraduationCap className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
-      { id: 'forms-center', label: 'النماذج الرسمية PDF', path: '/admin/forms-center', icon: <FileText className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
+      { id: 'student-dash', label: 'لوحة الطالب', href: '/dashboard/student', icon: <LayoutDashboard className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
+      { id: 'student-advisors', label: 'استكشاف المشرفين ونموذج 13', href: '/supervision/student-advisors', icon: <Users className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
+      { id: 'student-defense', label: 'المناقشة والتعديلات', href: '/scheduling/student-defense', icon: <GraduationCap className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
+      { id: 'forms-center', label: 'النماذج الرسمية PDF', href: '/admin/forms-center', icon: <FileText className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
     ];
   }
   if (role === 'faculty') {
     return [
-      { id: 'faculty-dash', label: 'لوحة عضو التدريس', path: '/dashboard/faculty', icon: <LayoutDashboard className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
-      { id: 'theses', label: 'الرسائل والإشراف', path: '/supervision/theses', icon: <BookOpen className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
-      { id: 'form19', label: 'اختيار 3 مواعيد (نموذج 19)', path: '/scheduling/availability', icon: <CalendarClock className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
-      { id: 'faculty-dir', label: 'سجل السقف الوطني 7/7', path: '/faculty/directory', icon: <Users className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
-      { id: 'faculty-self-profile', label: 'ملفي الأكاديمي والنصاب 7/7', path: '/faculty/profile', icon: <UserCog className="h-4 w-4" strokeWidth={1.6} /> },
-      { id: 'committees', label: 'لجان المناقشة (نموذج 17)', path: '/scheduling/committees', icon: <ClipboardList className="h-4 w-4" strokeWidth={1.6} /> },
+      { id: 'faculty-dash', label: 'لوحة عضو التدريس', href: '/dashboard/faculty', icon: <LayoutDashboard className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
+      { id: 'theses', label: 'الرسائل والإشراف', href: '/supervision/theses', icon: <BookOpen className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
+      { id: 'form19', label: 'اختيار 3 مواعيد (نموذج 19)', href: '/scheduling/availability', icon: <CalendarClock className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
+      { id: 'faculty-dir', label: 'سجل السقف الوطني 7/7', href: '/faculty/directory', icon: <Users className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
+      { id: 'faculty-self-profile', label: 'ملفي الأكاديمي والنصاب 7/7', href: '/faculty/profile', icon: <UserCog className="h-4 w-4" strokeWidth={1.6} /> },
+      { id: 'committees', label: 'لجان المناقشة (نموذج 17)', href: '/scheduling/committees', icon: <ClipboardList className="h-4 w-4" strokeWidth={1.6} /> },
     ];
   }
   return [
-    { id: 'coord-dash', label: 'لوحة المنسق', path: '/dashboard/coordinator', icon: <LayoutDashboard className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
-    { id: 'theses', label: 'منصة الرسائل والإشراف', path: '/supervision/theses', icon: <BookOpen className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
-    { id: 'matching', label: 'مختبر المطابقة الذكية', path: '/supervision/smart-matching', icon: <Sparkles className="h-4 w-4" strokeWidth={1.6} /> },
-    { id: 'faculty-dir', label: 'هيئة التدريس والسقف 7/7', path: '/faculty/directory', icon: <Users className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
-    { id: 'scheduling', label: 'استوديو الجدولة (OR-Tools)', path: '/scheduling/studio', icon: <CalendarClock className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
-    { id: 'committees', label: 'لجان المناقشة (نموذج 17)', path: '/scheduling/committees', icon: <ClipboardList className="h-4 w-4" strokeWidth={1.6} /> },
-    { id: 'form19', label: 'مواعيد الأعضاء (نموذج 19)', path: '/scheduling/availability', icon: <GraduationCap className="h-4 w-4" strokeWidth={1.6} /> },
-    { id: 'forms-center', label: 'مركز النماذج الرسمية 6 PDF', path: '/admin/forms-center', icon: <FileText className="h-4 w-4" strokeWidth={1.6} /> },
-    { id: 'users-rooms', label: 'القاعات والاستيراد CSV', path: '/admin/users-rooms', icon: <Building2 className="h-4 w-4" strokeWidth={1.6} /> },
-    { id: 'reports-audit', label: 'التقارير وسجل التدقيق', path: '/admin/reports-audit', icon: <ShieldCheck className="h-4 w-4" strokeWidth={1.6} /> },
-    { id: 'admin-settings', label: 'الثوابت الأكاديمية والإعدادات', path: '/admin/settings', icon: <Settings className="h-4 w-4" strokeWidth={1.6} /> },
+    { id: 'coord-dash', label: 'لوحة المنسق', href: '/dashboard/coordinator', icon: <LayoutDashboard className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
+    { id: 'theses', label: 'منصة الرسائل والإشراف', href: '/supervision/theses', icon: <BookOpen className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
+    { id: 'matching', label: 'مختبر المطابقة الذكية', href: '/supervision/smart-matching', icon: <Sparkles className="h-4 w-4" strokeWidth={1.6} /> },
+    { id: 'faculty-dir', label: 'هيئة التدريس والسقف 7/7', href: '/faculty/directory', icon: <Users className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
+    { id: 'scheduling', label: 'استوديو الجدولة (OR-Tools)', href: '/scheduling/studio', icon: <CalendarClock className="h-4 w-4" strokeWidth={1.6} />, mobilePrimary: true },
+    { id: 'committees', label: 'لجان المناقشة (نموذج 17)', href: '/scheduling/committees', icon: <ClipboardList className="h-4 w-4" strokeWidth={1.6} /> },
+    { id: 'form19', label: 'مواعيد الأعضاء (نموذج 19)', href: '/scheduling/availability', icon: <GraduationCap className="h-4 w-4" strokeWidth={1.6} /> },
+    { id: 'forms-center', label: 'مركز النماذج الرسمية 6 PDF', href: '/admin/forms-center', icon: <FileText className="h-4 w-4" strokeWidth={1.6} /> },
+    { id: 'users-rooms', label: 'القاعات والاستيراد CSV', href: '/admin/users-rooms', icon: <Building2 className="h-4 w-4" strokeWidth={1.6} /> },
+    { id: 'reports-audit', label: 'التقارير وسجل التدقيق', href: '/admin/reports-audit', icon: <ShieldCheck className="h-4 w-4" strokeWidth={1.6} /> },
+    { id: 'admin-settings', label: 'الثوابت الأكاديمية والإعدادات', href: '/admin/settings', icon: <Settings className="h-4 w-4" strokeWidth={1.6} /> },
   ];
 }
 
