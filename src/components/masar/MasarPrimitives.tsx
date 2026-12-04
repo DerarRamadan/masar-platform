@@ -29,7 +29,7 @@ export function MasarCard({
   return (
     <div
       className={cn(
-        'rounded-xl border border-[#DDE2EA] bg-white text-[#1B2430] shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-[120ms]',
+        'rounded-xl border border-[#DDE2EA] bg-white text-[#1B2430] shadow-[0_1px_3px_rgba(15,23,42,0.06)] transition-colors duration-[120ms]',
         interactive && 'hover:border-[#003B8E]/40',
         padded && (chamfer === 'lg' ? 'p-5' : 'p-4'),
         borderClassName,
@@ -222,7 +222,7 @@ export function MasarPageHeader({
         className
       )}
     >
-      <div className="min-w-0 space-y-1">
+      <div className="min-w-0 flex-1 space-y-1 text-start">
         {eyebrow && (
           <p className="text-label-md font-medium text-on-surface-muted">
             {eyebrow}
@@ -277,7 +277,7 @@ export function MasarStatCard({
   return (
     <MasarCard chamfer="md" className={className}>
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
+        <div className="min-w-0 flex-1 space-y-1 text-start">
           <p className="text-label-md text-on-surface-muted">{label}</p>
           <p
             className={cn(

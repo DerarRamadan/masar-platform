@@ -75,7 +75,7 @@ export function FacultyDatePickerForm19Page() {
             <MasarSelect label="الرسالة العلمية" value={thesisId} onChange={setThesisId} options={thesisOptions} placeholder="اختر الرسالة المراد جدولتها..." />
             <div className="space-y-3">
               {slots.map((slot, idx) => (
-                <div key={idx} className="space-y-3 border border-border bg-surface-subtle/50 p-3.5 masar-chamfer-sm">
+                <div key={idx} className="space-y-3 rounded-lg border border-divider bg-surface-subtle p-3.5">
                   <p className="text-label-md font-semibold text-primary">الموعد المفضل {idx + 1}</p>
                   <MasarDatePicker label="تاريخ المناقشة المقترح" value={slot.date} onChange={(date) => updateSlot(idx, { date })} />
                   <MasarTimeRange label="الفترة الزمنية" startTime={slot.startTime} endTime={slot.endTime} onStartTimeChange={(startTime) => updateSlot(idx, { startTime })} onEndTimeChange={(endTime) => updateSlot(idx, { endTime })} />
@@ -113,7 +113,7 @@ export function FacultyDatePickerForm19Page() {
                   <p className="text-label-md text-on-surface-muted">{member?.fullName ?? entry.facultyId} · {formatArabicDate(entry.submittedAt)}</p>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                     {entry.preferredDates.map((pref, i) => (
-                      <div key={i} className="border border-border bg-surface-subtle px-2.5 py-2 masar-chamfer-xs">
+                      <div key={i} className="rounded-lg border border-divider bg-surface-subtle px-2.5 py-2">
                         <p className="flex items-center gap-1 text-label-sm font-medium text-on-surface tabular-nums">
                           <CalendarClock className="h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={1.6} />
                           <span>{formatArabicDate(pref.date)}</span>

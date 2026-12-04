@@ -36,7 +36,7 @@ function SidebarRoyalBracketOverlay() {
     <svg
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 h-full w-full"
-      viewBox="0 0 208 44"
+      viewBox="0 0 228 44"
       preserveAspectRatio="none"
       fill="none"
     >
@@ -52,7 +52,7 @@ function SidebarRoyalBracketOverlay() {
         </filter>
       </defs>
       <path
-        d="M 180 1 L 207 1 L 207 32 L 196 43 L 176 43"
+        d="M 196 1 L 227 1 L 227 32 L 216 43 L 192 43"
         stroke="#003B8E"
         strokeWidth="2.2"
         strokeLinecap="square"
