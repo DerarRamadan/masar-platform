@@ -303,7 +303,7 @@ const repoTxt = fs.readFileSync(path.join(SRC_DIR, 'repositories/mock.repository
 const fourStageOk =
   widgetsTxt.includes('lg:grid-cols-4') &&
   rulesTxt.includes('1. التأسيس والتكليف') &&
-  rulesTxt.includes('2. المتابعة الدورية') &&
+  rulesTxt.includes('2. المتابعة الفصلية') &&
   rulesTxt.includes('3. التحكيم والجدولة') &&
   rulesTxt.includes('4. المناقشة والإغلاق') &&
   widgetsTxt.includes('إيقاف قيد — عداد التأخير مجمّد');

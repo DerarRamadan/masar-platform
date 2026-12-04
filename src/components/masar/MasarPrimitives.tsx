@@ -26,29 +26,19 @@ export function MasarCard({
   children,
   ...rest
 }: MasarCardProps) {
-  const chamferClass = chamfer === 'lg' ? 'masar-chamfer-lg' : 'masar-chamfer-md';
-
   return (
     <div
       className={cn(
-        'bg-border p-px transition-colors duration-[120ms]',
-        chamferClass,
-        interactive && 'hover:bg-primary/40',
+        'rounded-xl border border-[#DDE2EA] bg-white text-[#1B2430] shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-[120ms]',
+        interactive && 'hover:border-[#003B8E]/40',
+        padded && (chamfer === 'lg' ? 'p-5' : 'p-4'),
         borderClassName,
+        innerClassName,
         className
       )}
       {...rest}
     >
-      <div
-        className={cn(
-          'h-full w-full bg-surface text-on-surface',
-          chamferClass,
-          padded && (chamfer === 'lg' ? 'p-5' : 'p-4'),
-          innerClassName
-        )}
-      >
-        {children}
-      </div>
+      {children}
     </div>
   );
 }
@@ -88,45 +78,17 @@ export function MasarButton({
     lg: 'min-h-[46px] px-5 text-label-lg gap-2',
   };
 
-  if (variant === 'secondary') {
-    return (
-      <span
-        className={cn(
-          'inline-flex bg-input-border p-px masar-chamfer-sm transition-colors duration-[120ms]',
-          !disabled && 'hover:bg-primary/50',
-          disabled && 'opacity-50',
-          fullWidth && 'w-full',
-          className
-        )}
-      >
-        <button
-          type={type}
-          disabled={disabled}
-          className={cn(
-            'inline-flex w-full items-center justify-center bg-surface text-on-surface font-medium masar-chamfer-sm transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30',
-            !disabled && 'hover:bg-surface-hover active:bg-input-bg',
-            disabled && 'cursor-not-allowed',
-            sizeClasses[size]
-          )}
-          {...rest}
-        >
-          {leadingIcon && <span className="shrink-0">{leadingIcon}</span>}
-          <span>{children}</span>
-          {trailingIcon && <span className="shrink-0">{trailingIcon}</span>}
-        </button>
-      </span>
-    );
-  }
-
-  const variantClasses: Record<Exclude<MasarButtonVariant, 'secondary'>, string> = {
+  const variantClasses: Record<MasarButtonVariant, string> = {
     primary:
-      'bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary/30',
+      'masar-btn-primary bg-[#003B8E] hover:bg-[#002559] active:bg-[#002559] text-white font-semibold [&_svg]:text-white focus-visible:ring-2 focus-visible:ring-[#003B8E]/30',
+    secondary:
+      'bg-white hover:bg-[#F3F5F8] active:bg-[#E2E8F0] text-[#1B2430] border border-[#D4D8DF] font-medium focus-visible:ring-2 focus-visible:ring-[#003B8E]/25',
     ghost:
-      'bg-transparent text-on-surface hover:bg-surface-hover active:bg-input-bg focus-visible:ring-2 focus-visible:ring-primary/20',
+      'bg-transparent text-[#1B2430] hover:bg-[#F3F5F8] active:bg-[#E2E8F0] font-medium focus-visible:ring-2 focus-visible:ring-[#003B8E]/20',
     destructive:
-      'bg-status-full-cap text-on-primary hover:opacity-95 active:opacity-90 focus-visible:ring-2 focus-visible:ring-status-full-cap/30',
+      'masar-btn-destructive bg-[#B91C1C] hover:bg-[#991B1B] active:bg-[#991B1B] text-white font-semibold [&_svg]:text-white focus-visible:ring-2 focus-visible:ring-[#B91C1C]/30',
     whatsapp:
-      'bg-[#15803D] text-on-primary hover:bg-[#166534] active:bg-[#166534] focus-visible:ring-2 focus-visible:ring-[#15803D]/30',
+      'bg-white hover:bg-[#F0FDF4] active:bg-[#DCFCE7] text-[#1B2430] border border-[#D4D8DF] font-medium [&_svg]:text-[#15803D] focus-visible:ring-2 focus-visible:ring-[#15803D]/25',
   };
 
   return (
@@ -134,7 +96,7 @@ export function MasarButton({
       type={type}
       disabled={disabled}
       className={cn(
-        'inline-flex items-center justify-center font-medium masar-chamfer-sm transition-colors duration-[120ms] focus-visible:outline-none',
+        'inline-flex items-center justify-center rounded-lg transition-colors duration-[120ms] focus-visible:outline-none',
         variantClasses[variant],
         sizeClasses[size],
         fullWidth && 'w-full',
@@ -143,9 +105,9 @@ export function MasarButton({
       )}
       {...rest}
     >
-      {leadingIcon && <span className="shrink-0">{leadingIcon}</span>}
+      {leadingIcon && <span className="inline-flex shrink-0 items-center">{leadingIcon}</span>}
       <span>{children}</span>
-      {trailingIcon && <span className="shrink-0">{trailingIcon}</span>}
+      {trailingIcon && <span className="inline-flex shrink-0 items-center">{trailingIcon}</span>}
     </button>
   );
 }
@@ -226,13 +188,13 @@ export function MasarBadge({
     >
       <span
         className={cn(
-          'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-label-md font-medium masar-chamfer-xs',
+          'inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-0.5 text-label-md font-medium masar-chamfer-xs',
           styles.bg,
           styles.text
         )}
       >
         <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', styles.dot)} />
-        <span>{children}</span>
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap">{children}</span>
       </span>
     </span>
   );

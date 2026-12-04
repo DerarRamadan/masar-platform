@@ -53,36 +53,30 @@ export function MasarInput({
       )}
       <div
         className={cn(
-          'p-px masar-chamfer-sm transition-colors duration-[120ms]',
+          'flex min-h-[42px] items-center gap-2 rounded-lg border px-3 transition-colors duration-[120ms]',
+          disabled || readOnly ? 'bg-[#F8FAFC]' : 'bg-white',
           error
-            ? 'bg-status-full-cap error-halo'
-            : 'bg-input-border focus-within:bg-primary focus-within:focus-halo',
-          disabled && 'opacity-55'
+            ? 'border-[#B91C1C] ring-2 ring-[#B91C1C]/15'
+            : 'border-[#CBD5E1] focus-within:border-[#003B8E] focus-within:ring-2 focus-within:ring-[#003B8E]/15',
+          disabled && 'opacity-60'
         )}
       >
-        <div
+        {leadingIcon && (
+          <span className="shrink-0 text-[#64748B]">{leadingIcon}</span>
+        )}
+        <input
+          id={inputId}
+          type={type}
+          disabled={disabled}
+          readOnly={readOnly}
+          aria-invalid={Boolean(error)}
           className={cn(
-            'flex min-h-[42px] items-center gap-2 bg-input-bg px-3 masar-chamfer-sm transition-colors duration-[120ms] focus-within:bg-input-bg-focus',
-            readOnly && 'bg-surface-subtle'
+            'w-full bg-transparent py-2 text-body-md text-[#1B2430] placeholder:text-[#64748B] focus:outline-none disabled:cursor-not-allowed',
+            className
           )}
-        >
-          {leadingIcon && (
-            <span className="shrink-0 text-on-surface-muted">{leadingIcon}</span>
-          )}
-          <input
-            id={inputId}
-            type={type}
-            disabled={disabled}
-            readOnly={readOnly}
-            aria-invalid={Boolean(error)}
-            className={cn(
-              'w-full bg-transparent py-2 text-body-md text-on-surface placeholder:text-placeholder focus:outline-none disabled:cursor-not-allowed',
-              className
-            )}
-            {...rest}
-          />
-          {trailingAction && <span className="shrink-0">{trailingAction}</span>}
-        </div>
+          {...rest}
+        />
+        {trailingAction && <span className="shrink-0">{trailingAction}</span>}
       </div>
       {error ? (
         <p role="alert" className="text-label-sm font-medium text-status-full-cap">
@@ -128,29 +122,23 @@ export function MasarTextarea({
           {label}
         </label>
       )}
-      <div
+      <textarea
+        id={textareaId}
+        rows={rows}
+        disabled={disabled}
+        readOnly={readOnly}
+        aria-invalid={Boolean(error)}
         className={cn(
-          'p-px masar-chamfer-sm transition-colors duration-[120ms]',
+          'block w-full resize-y rounded-lg border px-3 py-2.5 text-body-md text-[#1B2430] placeholder:text-[#64748B] transition-colors duration-[120ms] focus:outline-none disabled:cursor-not-allowed',
+          disabled || readOnly ? 'bg-[#F8FAFC]' : 'bg-white',
           error
-            ? 'bg-status-full-cap error-halo'
-            : 'bg-input-border focus-within:bg-primary focus-within:focus-halo',
-          disabled && 'opacity-55'
+            ? 'border-[#B91C1C] ring-2 ring-[#B91C1C]/15'
+            : 'border-[#CBD5E1] focus:border-[#003B8E] focus:ring-2 focus:ring-[#003B8E]/15',
+          disabled && 'opacity-60',
+          className
         )}
-      >
-        <textarea
-          id={textareaId}
-          rows={rows}
-          disabled={disabled}
-          readOnly={readOnly}
-          aria-invalid={Boolean(error)}
-          className={cn(
-            'block w-full resize-y bg-input-bg px-3 py-2.5 text-body-md text-on-surface placeholder:text-placeholder masar-chamfer-sm transition-colors duration-[120ms] focus:bg-input-bg-focus focus:outline-none disabled:cursor-not-allowed',
-            readOnly && 'bg-surface-subtle',
-            className
-          )}
-          {...rest}
-        />
-      </div>
+        {...rest}
+      />
       {error ? (
         <p role="alert" className="text-label-sm font-medium text-status-full-cap">
           {error}
@@ -224,49 +212,47 @@ export function MasarNumericInput({
       )}
       <div
         className={cn(
-          'p-px masar-chamfer-sm transition-colors duration-[120ms]',
+          'flex h-11 items-center rounded-lg border px-1.5 transition-colors duration-[120ms]',
+          disabled ? 'bg-[#F8FAFC] opacity-60' : 'bg-white',
           error
-            ? 'bg-status-full-cap error-halo'
-            : 'bg-input-border focus-within:bg-primary focus-within:focus-halo',
-          disabled && 'opacity-55'
+            ? 'border-[#B91C1C] ring-2 ring-[#B91C1C]/15'
+            : 'border-[#CBD5E1] focus-within:border-[#003B8E] focus-within:ring-2 focus-within:ring-[#003B8E]/15'
         )}
       >
-        <div className="flex min-h-[42px] items-center bg-input-bg px-1.5 masar-chamfer-sm">
-          <button
-            type="button"
-            disabled={disabled || value <= min}
-            onClick={() => onChange(clamp(value - step))}
-            aria-label="إنقاص القيمة"
-            className="flex h-8 w-8 shrink-0 items-center justify-center bg-surface text-on-surface masar-chamfer-xs transition-colors hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <Minus className="h-3.5 w-3.5" strokeWidth={1.6} />
-          </button>
+        <button
+          type="button"
+          disabled={disabled || value <= min}
+          onClick={() => onChange(clamp(value - step))}
+          aria-label="إنقاص القيمة"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#F1F5F9] text-lg font-bold text-[#1B2430] transition-colors hover:bg-[#E2E8F0] disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Minus className="h-4 w-4" strokeWidth={2} />
+        </button>
 
-          <div className="flex flex-1 items-center justify-center gap-1.5 px-2">
-            <input
-              id={inputId}
-              type="text"
-              inputMode="numeric"
-              disabled={disabled}
-              value={String(value)}
-              onChange={handleTextChange}
-              className="w-16 bg-transparent text-center font-mono text-mono-md font-semibold text-on-surface tabular-nums focus:outline-none"
-            />
-            {suffix && (
-              <span className="text-label-sm text-on-surface-muted">{suffix}</span>
-            )}
-          </div>
-
-          <button
-            type="button"
-            disabled={disabled || value >= max}
-            onClick={() => onChange(clamp(value + step))}
-            aria-label="زيادة القيمة"
-            className="flex h-8 w-8 shrink-0 items-center justify-center bg-surface text-on-surface masar-chamfer-xs transition-colors hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <Plus className="h-3.5 w-3.5" strokeWidth={1.6} />
-          </button>
+        <div className="flex flex-1 items-center justify-center gap-1.5 px-2">
+          <input
+            id={inputId}
+            type="text"
+            inputMode="numeric"
+            disabled={disabled}
+            value={String(value)}
+            onChange={handleTextChange}
+            className="w-16 bg-transparent text-center font-mono text-base font-bold text-[#1B2430] tabular-nums focus:outline-none"
+          />
+          {suffix && (
+            <span className="text-xs font-medium text-[#64748B]">{suffix}</span>
+          )}
         </div>
+
+        <button
+          type="button"
+          disabled={disabled || value >= max}
+          onClick={() => onChange(clamp(value + step))}
+          aria-label="زيادة القيمة"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#F1F5F9] text-lg font-bold text-[#1B2430] transition-colors hover:bg-[#E2E8F0] hover:text-[#003B8E] disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Plus className="h-4 w-4" strokeWidth={2} />
+        </button>
       </div>
       {error ? (
         <p role="alert" className="text-label-sm font-medium text-status-full-cap">
@@ -326,56 +312,48 @@ export function MasarSelect({
         </label>
       )}
       <Popover.Root open={open} onOpenChange={setOpen}>
-        <div
-          className={cn(
-            'p-px masar-chamfer-sm transition-colors duration-[120ms]',
-            error
-              ? 'bg-status-full-cap error-halo'
-              : open
-                ? 'bg-primary focus-halo'
-                : 'bg-input-border hover:bg-primary/50',
-            disabled && 'opacity-55'
-          )}
-        >
-          <Popover.Trigger asChild>
-            <button
-              id={triggerId}
-              type="button"
-              disabled={disabled}
-              aria-expanded={open}
+        <Popover.Trigger asChild>
+          <button
+            id={triggerId}
+            type="button"
+            disabled={disabled}
+            aria-expanded={open}
+            className={cn(
+              'flex w-full items-center justify-between gap-2 rounded-lg border text-start text-[#1B2430] transition-colors duration-[120ms] focus:outline-none',
+              disabled ? 'bg-[#F8FAFC] opacity-60 cursor-not-allowed' : 'bg-white',
+              error
+                ? 'border-[#B91C1C] ring-2 ring-[#B91C1C]/15'
+                : open
+                  ? 'border-[#003B8E] ring-2 ring-[#003B8E]/15'
+                  : 'border-[#CBD5E1] hover:border-[#003B8E]/60',
+              size === 'sm' ? 'min-h-[36px] px-2.5 text-label-md' : 'min-h-[42px] px-3 text-body-md'
+            )}
+          >
+            <span
               className={cn(
-                'flex w-full items-center justify-between gap-2 bg-input-bg text-start text-on-surface masar-chamfer-sm transition-colors duration-[120ms] focus:outline-none',
-                open && 'bg-input-bg-focus',
-                size === 'sm' ? 'min-h-[36px] px-2.5 text-label-md' : 'min-h-[42px] px-3 text-body-md',
-                disabled && 'cursor-not-allowed'
+                'truncate',
+                !selectedOption && 'text-[#64748B]'
               )}
             >
-              <span
-                className={cn(
-                  'truncate',
-                  !selectedOption && 'text-placeholder'
-                )}
-              >
-                {selectedOption ? selectedOption.label : placeholder}
-              </span>
-              <ChevronDown
-                className={cn(
-                  'h-4 w-4 shrink-0 text-on-surface-muted transition-transform duration-[120ms]',
-                  open && 'rotate-180'
-                )}
-                strokeWidth={1.6}
-              />
-            </button>
-          </Popover.Trigger>
-        </div>
+              {selectedOption ? selectedOption.label : placeholder}
+            </span>
+            <ChevronDown
+              className={cn(
+                'h-4 w-4 shrink-0 text-[#64748B] transition-transform duration-[120ms]',
+                open && 'rotate-180'
+              )}
+              strokeWidth={1.6}
+            />
+          </button>
+        </Popover.Trigger>
 
         <Popover.Portal>
           <Popover.Content
             align="start"
             sideOffset={6}
-            className="z-50 w-[var(--radix-popover-trigger-width)] min-w-[180px] bg-border p-px masar-chamfer-md popover-shadow"
+            className="z-50 w-[var(--radix-popover-trigger-width)] min-w-[180px] rounded-xl border border-[#DDE2EA] bg-white p-1.5 shadow-xl"
           >
-            <div className="max-h-64 overflow-y-auto bg-surface p-1.5 masar-chamfer-md">
+            <div className="max-h-64 overflow-y-auto">
               {options.length === 0 ? (
                 <p className="px-3 py-2 text-body-sm text-on-surface-muted">
                   لا توجد خيارات متاحة
@@ -498,17 +476,13 @@ export function MasarDropzone({
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
         className={cn(
-          'p-px masar-chamfer-md transition-colors duration-[120ms]',
-          dragging ? 'bg-primary' : 'bg-input-border hover:bg-primary/50',
-          disabled && 'opacity-55'
+          'flex flex-col items-center justify-center gap-2 rounded-xl border-[1.5px] border-dashed px-4 py-6 text-center transition-colors duration-[120ms]',
+          dragging
+            ? 'border-[#003B8E] bg-[#EEF4FF]'
+            : 'border-[#CBD5E1] bg-white hover:border-[#003B8E] hover:bg-[#F8FAFC]',
+          disabled && 'opacity-55 cursor-not-allowed'
         )}
       >
-        <div
-          className={cn(
-            'flex flex-col items-center justify-center gap-2 bg-input-bg/70 px-4 py-6 text-center masar-chamfer-md transition-colors duration-[120ms]',
-            dragging && 'bg-active-bg'
-          )}
-        >
           <input
             ref={inputRef}
             type="file"
@@ -546,21 +520,20 @@ export function MasarDropzone({
             </div>
           ) : (
             <>
-              <div className="flex h-10 w-10 items-center justify-center bg-surface text-primary masar-chamfer-sm">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#003B8E]">
                 <Upload className="h-5 w-5" strokeWidth={1.6} />
               </div>
-              <p className="text-body-sm text-on-surface">{helperText}</p>
+              <p className="text-body-sm text-[#1B2430]">{helperText}</p>
               <button
                 type="button"
                 disabled={disabled}
                 onClick={() => inputRef.current?.click()}
-                className="mt-1 bg-surface px-3.5 py-1.5 text-label-md font-medium text-primary border border-input-border masar-chamfer-xs hover:bg-surface-hover disabled:cursor-not-allowed"
+                className="mt-1 rounded-lg border border-[#D4D8DF] bg-white px-3.5 py-1.5 text-label-md font-medium text-[#003B8E] hover:bg-[#F3F5F8] disabled:cursor-not-allowed"
               >
                 اختيار ملف من الجهاز
               </button>
             </>
           )}
-        </div>
       </div>
     </div>
   );

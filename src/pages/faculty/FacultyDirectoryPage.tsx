@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { AlertTriangle, CheckCircle2, MessageCircle, Search, ShieldAlert, Users } from 'lucide-react';
-import { MasarBadge, MasarCard, MasarDataTable, MasarInput, MasarPageHeader, MasarQuotaBar, MasarSelect, MasarStatCard, type SelectOption, type TableColumn } from '@/components/masar';
+import { MasarBadge, MasarDataTable, MasarInput, MasarPageHeader, MasarQuotaBar, MasarSelect, MasarStatCard, type SelectOption, type TableColumn } from '@/components/masar';
 import { getFacultyTotalLoad, NATIONAL_SUPERVISION_CAP } from '@/domain/rules';
 import type { AcademicRank, FacultyMember } from '@/domain/schemas';
 import { useFacultyList } from '@/hooks/queries/useMasarQueries';
@@ -127,13 +127,17 @@ export function FacultyDirectoryPage() {
         <MasarStatCard label="قريبون من السقف 6/7" value={stats.nearCap} hint="مقعد واحد متبقٍ" tone="near-cap" icon={<AlertTriangle className="h-4 w-4" strokeWidth={1.6} />} />
         <MasarStatCard label="مكتملو السقف 7/7" value={stats.fullCap} hint="مغلق تلقائياً" tone="full-cap" icon={<ShieldAlert className="h-4 w-4" strokeWidth={1.6} />} />
       </div>
-      <MasarCard>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface p-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="min-w-[260px] flex-1">
           <MasarInput type="search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="ابحث بالاسم أو البريد أو التخصص..." leadingIcon={<Search className="h-4 w-4" strokeWidth={1.6} />} />
+        </div>
+        <div className="w-full sm:w-52">
           <MasarSelect value={availability} onChange={(val) => { setAvailability(val as AvailabilityFilter); setPage(1); }} options={AVAILABILITY_OPTIONS} placeholder="تصفية حسب النصاب" />
+        </div>
+        <div className="w-full sm:w-52">
           <MasarSelect value={rankFilter} onChange={(val) => { setRankFilter(val as AcademicRank | 'all'); setPage(1); }} options={RANK_OPTIONS} placeholder="تصفية حسب الدرجة" />
         </div>
-      </MasarCard>
+      </div>
       <MasarDataTable columns={columns} data={paginated} getRowId={(row) => row.id} onRowClick={(row) => navigate(`/faculty/${row.id}`)} emptyMessage="لا يوجد أعضاء هيئة تدريس مطابقون لمعايير البحث." page={page} pageSize={pageSize} totalCount={filtered.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
     </div>
   );

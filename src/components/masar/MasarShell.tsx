@@ -87,8 +87,8 @@ export function MasarAppShell({
 
   return (
     <div className="min-h-screen bg-canvas text-on-canvas">
-      {/* Desktop 232px Start-Side (Right in RTL) Editorial Sidebar */}
-      <aside className="fixed inset-y-0 start-0 z-30 hidden w-[232px] flex-col border-e border-border bg-surface md:flex">
+      {/* Desktop 252px Start-Side (Right in RTL) Editorial Sidebar */}
+      <aside className="fixed inset-y-0 start-0 z-30 hidden w-[252px] flex-col border-e border-[#DDE2EA] bg-white md:flex">
         {/* Institution Crest */}
         <div className="flex items-center gap-3 border-b border-divider px-4 py-4">
           <img
@@ -147,7 +147,7 @@ export function MasarAppShell({
         </nav>
 
         {/* Demo Controls & User Monogram Footer */}
-        <div className="space-y-3 border-t border-divider bg-surface-subtle/50 p-3">
+        <div data-role-switcher="true" className="space-y-3 border-t border-divider bg-[#F8FAFC] p-3">
           <MasarSelect
             label="تبديل الدور التجريبي"
             size="sm"
@@ -202,7 +202,7 @@ export function MasarAppShell({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0" data-role-switcher="true">
           {topBarActions}
           <div className="w-36">
             <MasarSelect
@@ -215,15 +215,16 @@ export function MasarAppShell({
         </div>
       </header>
 
-      {/* Main Fluid Workspace */}
-      <main className="min-h-screen pb-24 md:ms-[232px] md:pb-8">
-        <div className="mx-auto max-w-[1280px] px-4 py-5 sm:px-6 md:py-6">
+      {/* Main Fluid Workspace — anchored next to right sidebar without mx-auto void */}
+      <main className="min-h-screen pb-24 md:ms-[252px] md:pb-8">
+        <div className="w-full max-w-[1600px] px-4 py-5 md:px-5">
           {children}
         </div>
       </main>
 
-      {/* Mobile Fixed 4-Item Bottom Navigation (Style #2 Refined: 12px top-left chamfer, 3px Royal beam + 18% #38BDF8 radial icon halo) */}
+      {/* Mobile Fixed 4-Item Bottom Navigation */}
       <nav
+        data-mobile-nav="true"
         aria-label="شريط التنقل السفلي"
         className="fixed inset-x-0 bottom-0 z-30 bg-border pt-px masar-chamfer-top-md sheet-shadow md:hidden"
       >
@@ -305,8 +306,8 @@ export function PublicPortalLayout({
 
           <div className="flex items-center gap-2">
             {headerRight}
-            <span className="inline-flex items-center gap-1.5 border border-border bg-surface-subtle px-2.5 py-1 text-label-sm text-on-surface-muted masar-chamfer-xs">
-              <ShieldCheck className="h-3.5 w-3.5 text-primary" strokeWidth={1.6} />
+            <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-[#DDE2EA] bg-[#F8FAFC] px-2.5 py-1 text-label-sm text-[#54647B]">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#003B8E]" strokeWidth={1.6} />
               <span>رابط مشفر مؤقت</span>
             </span>
           </div>

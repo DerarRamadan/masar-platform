@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowUpLeft, Download, Search, Users } from 'lucide-react';
 import {
-  MasarBadge, MasarButton, MasarCard, MasarDataTable, MasarDrawer, MasarFloatingBulkBar,
+  MasarBadge, MasarButton, MasarDataTable, MasarDrawer, MasarFloatingBulkBar,
   MasarInput, MasarPageHeader, MasarSelect, MasarSupervisorCombobox,
   type SelectOption, type SupervisorOption, type TableColumn,
 } from '@/components/masar';
@@ -90,12 +90,10 @@ export function ThesesWorkbenchPage() {
         subtitle="البحث والتصفية وإسناد المشرفين وفق السقف الوطني (7/7) مع المعاينة الجانبية."
         actions={<Link to="/supervision/smart-matching"><MasarButton variant="secondary" size="sm">مختبر المطابقة الذكية</MasarButton></Link>}
       />
-      <MasarCard chamfer="md" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="sm:col-span-2">
-          <MasarInput type="search" value={ui.searchQuery} onChange={(e) => ui.setSearchQuery(e.target.value)} placeholder="ابحث برمز الرسالة، العنوان، أو الكلمات المفتاحية..." leadingIcon={<Search className="h-4 w-4" strokeWidth={1.6} />} />
-        </div>
-        <MasarSelect value={ui.stageFilter} onChange={(v) => ui.setStageFilter(v as ThesisStage | 'all')} options={STAGE_OPTIONS} />
-      </MasarCard>
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface p-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="min-w-[260px] flex-1"><MasarInput type="search" value={ui.searchQuery} onChange={(e) => ui.setSearchQuery(e.target.value)} placeholder="ابحث برمز الرسالة، العنوان، أو الكلمات المفتاحية..." leadingIcon={<Search className="h-4 w-4" strokeWidth={1.6} />} /></div>
+        <div className="w-full sm:w-52"><MasarSelect value={ui.stageFilter} onChange={(v) => ui.setStageFilter(v as ThesisStage | 'all')} options={STAGE_OPTIONS} /></div>
+      </div>
       <MasarDataTable
         columns={columns} data={pagedTheses} getRowId={(r) => r.id}
         selectedIds={ui.selectedThesisIds} onSelectionChange={ui.setSelectedThesisIds}

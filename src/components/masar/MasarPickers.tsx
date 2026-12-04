@@ -55,70 +55,62 @@ export function MasarSupervisorCombobox({
         </label>
       )}
       <Popover.Root open={open} onOpenChange={setOpen}>
-        <div
-          className={cn(
-            'p-px masar-chamfer-sm transition-colors duration-[120ms]',
-            error
-              ? 'bg-status-full-cap error-halo'
-              : open
-                ? 'bg-primary focus-halo'
-                : 'bg-input-border hover:bg-primary/50',
-            disabled && 'opacity-55'
-          )}
-        >
-          <Popover.Trigger asChild>
-            <button
-              id={triggerId}
-              type="button"
-              disabled={disabled}
-              aria-expanded={open}
-              className={cn(
-                'flex min-h-[44px] w-full items-center justify-between gap-2 bg-input-bg px-3 py-2 text-start masar-chamfer-sm transition-colors duration-[120ms] focus:outline-none',
-                open && 'bg-input-bg-focus',
-                disabled && 'cursor-not-allowed'
-              )}
-            >
-              {selected ? (
-                <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center bg-primary/10 font-headline text-sm font-bold text-primary masar-chamfer-xs">
-                      {getArabicMonogram(selected.name)}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate text-body-sm font-medium text-on-surface">
-                        {selected.name}
-                      </p>
-                      <p className="truncate text-label-sm text-on-surface-muted">
-                        {selected.academicRank} — {selected.specialization}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="shrink-0 font-mono text-mono-sm font-semibold text-primary tabular-nums">
-                    {selected.localActiveCount + selected.externalActiveCount}/
-                    {selected.maxQuota ?? 7}
+        <Popover.Trigger asChild>
+          <button
+            id={triggerId}
+            type="button"
+            disabled={disabled}
+            aria-expanded={open}
+            className={cn(
+              'flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-start transition-colors duration-[120ms] focus:outline-none',
+              disabled ? 'bg-[#F8FAFC] opacity-60 cursor-not-allowed' : 'bg-white',
+              error
+                ? 'border-[#B91C1C] ring-2 ring-[#B91C1C]/15'
+                : open
+                  ? 'border-[#003B8E] ring-2 ring-[#003B8E]/15'
+                  : 'border-[#CBD5E1] hover:border-[#003B8E]/60'
+            )}
+          >
+            {selected ? (
+              <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#EEF4FF] font-headline text-sm font-bold text-[#003B8E]">
+                    {getArabicMonogram(selected.name)}
                   </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-body-sm font-medium text-[#1B2430]">
+                      {selected.name}
+                    </p>
+                    <p className="truncate text-label-sm text-[#54647B]">
+                      {selected.academicRank} — {selected.specialization}
+                    </p>
+                  </div>
                 </div>
-              ) : (
-                <span className="text-body-md text-placeholder">{placeholder}</span>
+                <span className="shrink-0 font-mono text-mono-sm font-semibold text-[#003B8E] tabular-nums">
+                  {selected.localActiveCount + selected.externalActiveCount}/
+                  {selected.maxQuota ?? 7}
+                </span>
+              </div>
+            ) : (
+              <span className="text-body-md text-[#64748B]">{placeholder}</span>
+            )}
+            <ChevronDown
+              className={cn(
+                'h-4 w-4 shrink-0 text-[#64748B] transition-transform duration-[120ms]',
+                open && 'rotate-180'
               )}
-              <ChevronDown
-                className={cn(
-                  'h-4 w-4 shrink-0 text-on-surface-muted transition-transform duration-[120ms]',
-                  open && 'rotate-180'
-                )}
-                strokeWidth={1.6}
-              />
-            </button>
-          </Popover.Trigger>
-        </div>
+              strokeWidth={1.6}
+            />
+          </button>
+        </Popover.Trigger>
 
         <Popover.Portal>
           <Popover.Content
             align="start"
             sideOffset={6}
-            className="z-50 w-[var(--radix-popover-trigger-width)] min-w-[300px] bg-border p-px masar-chamfer-md popover-shadow"
+            className="z-50 w-[var(--radix-popover-trigger-width)] min-w-[300px] rounded-xl border border-[#DDE2EA] bg-white shadow-xl"
           >
-            <Command className="bg-surface masar-chamfer-md">
+            <Command className="bg-white rounded-xl">
               <div className="flex items-center gap-2 border-b border-divider px-3 py-2">
                 <Search className="h-4 w-4 shrink-0 text-on-surface-muted" strokeWidth={1.6} />
                 <Command.Input
@@ -267,89 +259,79 @@ export function MasarDatePicker({
         </label>
       )}
       <Popover.Root open={open} onOpenChange={setOpen}>
-        <div
-          className={cn(
-            'p-px masar-chamfer-sm transition-colors duration-[120ms]',
-            error
-              ? 'bg-status-full-cap error-halo'
-              : open
-                ? 'bg-primary focus-halo'
-                : 'bg-input-border hover:bg-primary/50',
-            disabled && 'opacity-55'
-          )}
-        >
-          <Popover.Trigger asChild>
-            <button
-              id={triggerId}
-              type="button"
-              disabled={disabled}
-              aria-expanded={open}
+        <Popover.Trigger asChild>
+          <button
+            id={triggerId}
+            type="button"
+            disabled={disabled}
+            aria-expanded={open}
+            className={cn(
+              'flex min-h-[42px] w-full items-center justify-between gap-2 rounded-lg border px-3 text-start text-body-md transition-colors duration-[120ms] focus:outline-none',
+              disabled ? 'bg-[#F8FAFC] opacity-60 cursor-not-allowed' : 'bg-white',
+              error
+                ? 'border-[#B91C1C] ring-2 ring-[#B91C1C]/15'
+                : open
+                  ? 'border-[#003B8E] ring-2 ring-[#003B8E]/15'
+                  : 'border-[#CBD5E1] hover:border-[#003B8E]/60'
+            )}
+          >
+            <span
               className={cn(
-                'flex min-h-[42px] w-full items-center justify-between gap-2 bg-input-bg px-3 text-start text-body-md masar-chamfer-sm transition-colors duration-[120ms] focus:outline-none',
-                open && 'bg-input-bg-focus',
-                disabled && 'cursor-not-allowed'
+                'truncate',
+                isValidDate ? 'text-[#1B2430] tabular-nums' : 'text-[#64748B]'
               )}
             >
-              <span
-                className={cn(
-                  'truncate',
-                  isValidDate ? 'text-on-surface tabular-nums' : 'text-placeholder'
-                )}
-              >
-                {isValidDate ? formatArabicDate(selectedDate) : placeholder}
-              </span>
-              <CalendarIcon className="h-4 w-4 shrink-0 text-on-surface-muted" strokeWidth={1.6} />
-            </button>
-          </Popover.Trigger>
-        </div>
+              {isValidDate ? formatArabicDate(selectedDate) : placeholder}
+            </span>
+            <CalendarIcon className="h-4 w-4 shrink-0 text-[#64748B]" strokeWidth={1.6} />
+          </button>
+        </Popover.Trigger>
 
         <Popover.Portal>
           <Popover.Content
             align="start"
             sideOffset={6}
-            className="z-50 bg-border p-px masar-chamfer-md popover-shadow"
+            className="z-50 w-[310px] rounded-xl border border-[#DDE2EA] bg-white p-4 shadow-xl"
           >
-            <div className="bg-surface p-3 masar-chamfer-md">
-              <DayPicker
-                mode="single"
-                dir="rtl"
-                locale={ar}
-                weekStartsOn={6}
-                selected={isValidDate ? selectedDate : undefined}
-                onSelect={(day) => {
-                  if (day) {
-                    onChange(toIsoDateOnly(day));
-                    setOpen(false);
-                  }
-                }}
-                classNames={{
-                  root: 'text-on-surface',
-                  months: 'flex flex-col',
-                  month: 'space-y-3',
-                  month_caption:
-                    'flex items-center justify-between px-1 text-title-sm font-semibold text-on-surface',
-                  nav: 'flex items-center gap-1',
-                  button_previous:
-                    'inline-flex h-7 w-7 items-center justify-center bg-surface-subtle text-on-surface hover:bg-surface-hover masar-chamfer-xs',
-                  button_next:
-                    'inline-flex h-7 w-7 items-center justify-center bg-surface-subtle text-on-surface hover:bg-surface-hover masar-chamfer-xs',
-                  month_grid: 'w-full border-collapse',
-                  weekdays: 'grid grid-cols-7 gap-1 mb-1',
-                  weekday:
-                    'text-center text-label-sm font-medium text-on-surface-muted py-1',
-                  week: 'grid grid-cols-7 gap-1',
-                  day: 'p-0 text-center',
-                  day_button:
-                    'inline-flex h-8 w-8 items-center justify-center font-mono text-mono-sm tabular-nums text-on-surface hover:bg-surface-hover masar-chamfer-xs transition-colors',
-                  selected:
-                    '[&>button]:bg-primary [&>button]:text-on-primary [&>button]:hover:bg-primary-hover',
-                  today:
-                    '[&>button]:border [&>button]:border-primary [&>button]:font-semibold',
-                  outside: '[&>button]:text-placeholder [&>button]:opacity-50',
-                  disabled: '[&>button]:opacity-35 [&>button]:cursor-not-allowed',
-                }}
-              />
-            </div>
+            <DayPicker
+              mode="single"
+              dir="rtl"
+              locale={ar}
+              weekStartsOn={6}
+              selected={isValidDate ? selectedDate : undefined}
+              onSelect={(day) => {
+                if (day) {
+                  onChange(toIsoDateOnly(day));
+                  setOpen(false);
+                }
+              }}
+              classNames={{
+                root: 'w-full text-[#1B2430]',
+                months: 'flex flex-col',
+                month: 'space-y-3',
+                month_caption:
+                  'flex items-center justify-between mb-3 text-sm font-bold text-[#1B2430]',
+                nav: 'flex items-center gap-1.5',
+                button_previous:
+                  'inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#1B2430] hover:bg-[#F1F5F9] transition-colors',
+                button_next:
+                  'inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#1B2430] hover:bg-[#F1F5F9] transition-colors',
+                month_grid: 'w-full border-collapse',
+                weekdays: 'grid grid-cols-7 gap-1 mb-1',
+                weekday:
+                  'text-center text-xs font-semibold text-[#64748B] py-1',
+                week: 'grid grid-cols-7 gap-1',
+                day: 'p-0 text-center',
+                day_button:
+                  'inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-lg font-mono text-sm font-medium tabular-nums text-[#1B2430] hover:bg-[#F1F5F9] transition-colors',
+                selected:
+                  '[&>button]:bg-[#003B8E] [&>button]:text-white [&>button]:font-bold [&>button]:hover:bg-[#002559]',
+                today:
+                  '[&>button]:border-2 [&>button]:border-[#003B8E] [&>button]:text-[#003B8E] [&>button]:font-bold',
+                outside: '[&>button]:text-[#94A3B8] [&>button]:opacity-50',
+                disabled: '[&>button]:opacity-35 [&>button]:cursor-not-allowed',
+              }}
+            />
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>

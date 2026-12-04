@@ -1,20 +1,10 @@
 import { Link } from 'react-router';
 import { ArrowLeft, CalendarClock, CheckSquare, FilePlus2, MessageCircle, UserCheck } from 'lucide-react';
 import { MasarBadge, MasarButton, MasarCard, MasarPageHeader, MasarThesisStepper, type StepperStage } from '@/components/masar';
-import { computeThesisDelayDays } from '@/domain/rules';
-import { THESIS_STAGE_LABELS, type ThesisStage } from '@/domain/schemas';
+import { buildFourStageThesisSteps, computeThesisDelayDays } from '@/domain/rules';
 import { useFacultyList, useRooms, useScheduleSlots, useStudentsList, useThesesList } from '@/hooks/queries/useMasarQueries';
 import { buildWhatsAppUrl, formatArabicDate, getArabicMonogram } from '@/lib/utils';
 import { useUiStore } from '@/stores/useUiStore';
-
-const STAGE_ORDER: ReadonlyArray<{ key: ThesisStage; formCode: string }> = [
-  { key: 'proposal_form3', formCode: 'نموذج 3' },
-  { key: 'supervisor_assignment_form13', formCode: 'نموذج 13' },
-  { key: 'progress_form10', formCode: 'نموذج 10' },
-  { key: 'blind_review_form23', formCode: 'نموذج 23' },
-  { key: 'defense_scheduled_form17', formCode: 'نموذج 17' },
-  { key: 'completed_form25', formCode: 'نموذج 25' },
-];
 
 export function StudentDashboardPage() {
   const activeStudentId = useUiStore((s) => s.activeStudentId);
@@ -30,13 +20,7 @@ export function StudentDashboardPage() {
   const defenseSlot = thesis ? scheduleSlots.find((slot) => slot.thesisId === thesis.id) : undefined;
   const defenseRoom = defenseSlot ? rooms.find((room) => room.id === defenseSlot.roomId) : undefined;
 
-  const currentIdx = thesis ? STAGE_ORDER.findIndex((s) => s.key === thesis.stage) : 0;
-  const stepperStages: StepperStage[] = STAGE_ORDER.map((item, idx) => ({
-    key: item.key,
-    label: THESIS_STAGE_LABELS[item.key],
-    formCode: item.formCode,
-    status: idx < currentIdx ? 'completed' : idx === currentIdx ? (thesis?.form6Freeze.isFrozen ? 'frozen' : 'current') : 'upcoming',
-  }));
+  const stepperStages: StepperStage[] = thesis ? buildFourStageThesisSteps(thesis) : [];
 
   const delayMetrics = thesis ? computeThesisDelayDays(thesis) : null;
   const doneChecklist = thesis ? thesis.revisionChecklist.filter((c) => c.done).length : 0;

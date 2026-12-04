@@ -169,8 +169,8 @@ export function MasarDataTable<T>({
   const endItem = Math.min(totalCount, page * pageSize);
 
   return (
-    <div className={cn('bg-border p-px masar-chamfer-lg', className)}>
-      <div className="overflow-hidden bg-surface masar-chamfer-lg">
+    <div className={cn('overflow-hidden rounded-xl border border-[#DDE2EA] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]', className)}>
+      <div>
         {/* Mobile 390px Stacked-Card Fallback */}
         <div className="divide-y divide-divider md:hidden">
           {data.length === 0 ? (
