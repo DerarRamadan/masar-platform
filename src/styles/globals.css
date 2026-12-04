@@ -1,0 +1,182 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    direction: rtl;
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    background-color: var(--masar-canvas);
+    color: var(--masar-on-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--masar-canvas);
+    color: var(--masar-on-canvas);
+    overflow-x: hidden;
+  }
+
+  /* Strip native number spinners globally */
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+}
+
+/* Unified Hybrid Chamfer + 3px Micro-Radius */
+.masar-chamfer-lg {
+  clip-path: polygon(
+    18px 0%,
+    100% 0%,
+    100% calc(100% - 18px),
+    calc(100% - 18px) 100%,
+    0% 100%,
+    0% 18px
+  );
+  border-top-right-radius: 3px;
+  border-bottom-left-radius: 3px;
+}
+
+.masar-chamfer-md {
+  clip-path: polygon(
+    12px 0%,
+    100% 0%,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    0% 100%,
+    0% 12px
+  );
+  border-top-right-radius: 3px;
+  border-bottom-left-radius: 3px;
+}
+
+.masar-chamfer-sm {
+  clip-path: polygon(
+    10px 0%,
+    100% 0%,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0% 100%,
+    0% 10px
+  );
+  border-top-right-radius: 3px;
+  border-bottom-left-radius: 3px;
+}
+
+.masar-chamfer-xs {
+  clip-path: polygon(
+    6px 0%,
+    100% 0%,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    0% 100%,
+    0% 6px
+  );
+  border-top-right-radius: 3px;
+  border-bottom-left-radius: 3px;
+}
+
+.masar-chamfer-top-lg {
+  clip-path: polygon(18px 0%, 100% 0%, 100% 100%, 0% 100%, 0% 18px);
+  border-top-right-radius: 3px;
+}
+
+.masar-chamfer-top-md {
+  clip-path: polygon(12px 0%, 100% 0%, 100% 100%, 0% 100%, 0% 12px);
+  border-top-right-radius: 3px;
+}
+
+/* External University Quota Slot — Academic Gold Hatched Pattern */
+.slot-external-hatched {
+  background-color: rgba(197, 186, 115, 0.24);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #C5BA73 0px,
+    #C5BA73 2px,
+    transparent 2px,
+    transparent 5px
+  );
+}
+
+/* Editorial Shadows & Halos */
+.popover-shadow {
+  box-shadow: var(--masar-popover-shadow);
+}
+
+.sheet-shadow {
+  box-shadow: var(--masar-sheet-shadow);
+}
+
+.focus-halo {
+  box-shadow: var(--masar-focus-halo);
+}
+
+.error-halo {
+  box-shadow: var(--masar-error-halo);
+}
+
+/* Desktop Sidebar Active State — Right-Side Chamfer-Following Royal Bracket */
+.masar-royal-bracket {
+  position: relative;
+  background-color: var(--masar-active-bg);
+}
+
+.masar-royal-bracket::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to left,
+    rgba(56, 189, 248, 0.16) 0%,
+    rgba(56, 189, 248, 0.04) 18%,
+    transparent 40%
+  );
+}
+
+/* Mobile Bottom Nav Active Radial Halo (18% #38BDF8 behind active icon only) */
+.masar-nav-icon-halo {
+  background: radial-gradient(
+    circle,
+    rgba(56, 189, 248, 0.18) 0%,
+    rgba(56, 189, 248, 0.06) 55%,
+    transparent 75%
+  );
+}
+
+/* Subtle polling pulse for OR-Tools / Smart Matching live status */
+@keyframes masar-cyan-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(56, 189, 248, 0);
+  }
+}
+
+.masar-polling-pulse {
+  animation: masar-cyan-pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Print support for Official Forms Center (Forms 3, 12, 13, 17, 21, 25) */
+@media print {
+  body {
+    background: #FFFFFF !important;
+  }
+}

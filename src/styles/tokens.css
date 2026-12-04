@@ -1,0 +1,48 @@
+/* MASAR — Style A: Madar × ZU Editorial Design Tokens */
+:root {
+  /* Brand & Accent */
+  --masar-primary: #003B8E;
+  --masar-on-primary: #FFFFFF;
+  --masar-primary-hover: #072B68;
+  --masar-neon-cyan: #38BDF8;
+  --masar-active-bg: #EEF4FF;
+
+  /* Surfaces & Canvas */
+  --masar-canvas: #F5F4F2;
+  --masar-on-canvas: #1B2430;
+  --masar-surface: #FFFFFF;
+  --masar-on-surface: #1B2430;
+  --masar-surface-subtle: #F5F4F2;
+  --masar-surface-hover: #ECEAE6;
+
+  /* Inputs (Distinct Warm Stone) */
+  --masar-input-bg: #E6E4DC;
+  --masar-input-bg-focus: #DFDDD4;
+  --masar-input-border: #BDB9AE;
+
+  /* Typography & Borders */
+  --masar-on-surface-muted: #54647B;
+  --masar-placeholder: #706B63;
+  --masar-border: #E2DFD9;
+  --masar-divider: #ECEAE5;
+  --masar-gold-accent: #C5BA73;
+
+  /* Semantic Status */
+  --masar-status-available: #0C8B51;
+  --masar-status-near-cap: #B45309;
+  --masar-status-full-cap: #991B1B;
+  --masar-status-full-cap-bg: #FEF2F2;
+  --masar-whatsapp: #15803D;
+  --masar-whatsapp-hover: #166534;
+
+  /* Motion */
+  --masar-ease-state: 120ms ease-out;
+  --masar-ease-enter: 200ms cubic-bezier(0.2, 0, 0, 1);
+  --masar-ease-exit: 140ms cubic-bezier(0.3, 0, 1, 1);
+
+  /* Elevation */
+  --masar-popover-shadow: 0 12px 32px -8px rgba(27, 36, 48, 0.08);
+  --masar-sheet-shadow: 0 -10px 30px -6px rgba(27, 36, 48, 0.10);
+  --masar-focus-halo: 0 0 0 3px rgba(11, 61, 145, 0.12);
+  --masar-error-halo: 0 0 0 3px rgba(153, 27, 27, 0.12);
+}
