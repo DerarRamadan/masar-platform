@@ -17,7 +17,8 @@
     "preview": "vite preview --port 4173",
     "test:e2e": "playwright test",
     "verify:masar": "node scripts/verify-masar.mjs",
-    "verify:masar:full": "node scripts/verify-masar.mjs --full"
+    "verify:masar:full": "node scripts/verify-masar.mjs --full",
+    "ports:generate": "bun run scripts/generate-ports.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^4.1.3",

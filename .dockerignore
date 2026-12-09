@@ -1,0 +1,13 @@
+node_modules
+dist
+data
+.git
+.env
+.env.local
+qa-screenshots
+test-results
+tests/e2e
+*.log
+*.md
+!README.md
+tsconfig.tsbuildinfo

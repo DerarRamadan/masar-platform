@@ -103,7 +103,11 @@ export function registerAuthRoutes(
     });
     rateBuckets.delete(loginRateKey);
 
-    reply.header('set-cookie', buildSessionCookie(rawToken));
+    const forwardedProto = request.headers['x-forwarded-proto'];
+    const isSecureRequest =
+      request.protocol === 'https' ||
+      (typeof forwardedProto === 'string' && forwardedProto.split(',')[0]?.trim() === 'https');
+    reply.header('set-cookie', buildSessionCookie(rawToken, undefined, isSecureRequest));
 
     recordAuditLog(db, {
       actorId: userRow.id,

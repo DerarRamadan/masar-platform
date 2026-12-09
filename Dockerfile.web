@@ -1,0 +1,24 @@
+FROM oven/bun:1-alpine AS builder
+
+WORKDIR /app
+
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
+
+COPY index.html tsconfig.json vite.config.ts tailwind.config.ts postcss.config.js ./
+COPY public ./public
+COPY src ./src
+
+RUN bunx vite build
+
+FROM nginx:1.27-alpine AS runtime
+
+COPY --from=builder /app/dist /usr/share/nginx/html
+COPY docker/nginx.conf.template /etc/nginx/templates/default.conf.template
+
+ENV MASAR_WEB_PORT=20001 \
+    MASAR_API_PORT=20002 \
+    NGINX_ENVSUBST_FILTER=^MASAR_
+
+HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=5 \
+  CMD sh -c "wget -q -O /dev/null http://127.0.0.1:${MASAR_WEB_PORT}/healthz || exit 1"

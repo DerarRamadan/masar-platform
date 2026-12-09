@@ -52,8 +52,21 @@ export function signMasarJwt(payload: {
   return `${header}.${body}.${sig}`;
 }
 
-export function buildSessionCookie(rawToken: string, maxAgeSeconds = 7 * 24 * 60 * 60): string {
-  const isProd = process.env.NODE_ENV === 'production';
+export function buildSessionCookie(
+  rawToken: string,
+  maxAgeSeconds = 7 * 24 * 60 * 60,
+  isSecureRequest = false
+): string {
+  const cookieSecureMode = (process.env.COOKIE_SECURE ?? '').toLowerCase();
+  const isSecure =
+    cookieSecureMode === 'true'
+      ? true
+      : cookieSecureMode === 'false'
+        ? false
+        : cookieSecureMode === 'auto'
+          ? isSecureRequest
+          : isSecureRequest || process.env.NODE_ENV === 'production';
+
   const parts = [
     `${SESSION_COOKIE_NAME}=${encodeURIComponent(rawToken)}`,
     'Path=/',
@@ -61,7 +74,7 @@ export function buildSessionCookie(rawToken: string, maxAgeSeconds = 7 * 24 * 60
     'SameSite=Lax',
     `Max-Age=${maxAgeSeconds}`,
   ];
-  if (isProd) parts.push('Secure');
+  if (isSecure) parts.push('Secure');
   return parts.join('; ');
 }
 

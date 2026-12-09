@@ -42,7 +42,9 @@ export function createMasarServer(options: CreateMasarServerOptions): FastifyIns
   const { db, baseURL = process.env.BETTER_AUTH_URL ?? 'http://localhost:3010', logger = false } =
     options;
 
-  const app = Fastify({ logger });
+  const trustProxy =
+    process.env.TRUST_PROXY === 'true' || process.env.NODE_ENV === 'production';
+  const app = Fastify({ logger, trustProxy });
   const auth = createMasarAuth(db, baseURL);
   const allowedOrigins = buildAllowedOriginSet(options.allowedOrigins);
 
