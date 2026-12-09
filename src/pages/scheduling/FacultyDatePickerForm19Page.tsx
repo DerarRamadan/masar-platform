@@ -1,12 +1,16 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Controller, useForm } from 'react-hook-form';
 import { Link } from 'react-router';
 import { Calendar, CalendarClock, CheckCircle2, Send } from 'lucide-react';
 import {
-  MasarBadge, MasarButton, MasarCard, MasarDatePicker,
+  MasarBadge, MasarButton, MasarCard, MasarDatePicker, MasarForm, MasarNotice,
   MasarPageHeader, MasarSelect, MasarTimeRange, type SelectOption,
 } from '@/components/masar';
 import type { PreferredDateSlot } from '@/domain/schemas';
+import { submitForm19AvailabilityInputSchema } from '@/domain/validation';
 import { useFacultyList, useForm19List, useSubmitForm19, useThesesList } from '@/hooks/queries/useMasarQueries';
+import { applyApiErrorsToForm } from '@/lib/apiErrors';
 import { formatArabicDate } from '@/lib/utils';
 import { useUiStore } from '@/stores/useUiStore';
 
@@ -16,40 +20,40 @@ const INITIAL_SLOTS: PreferredDateSlot[] = [
   { date: '2026-12-16', startTime: '11:00', endTime: '13:00' },
 ];
 
+interface Form19Values {
+  facultyId: string;
+  thesisId: string;
+  preferredDates: PreferredDateSlot[];
+}
+
 export function FacultyDatePickerForm19Page() {
   const activeFacultyId = useUiStore((s) => s.activeFacultyId);
   const { data: theses = [] } = useThesesList();
   const { data: faculty = [] } = useFacultyList();
   const { data: form19List = [] } = useForm19List();
   const submitForm19 = useSubmitForm19();
-
-  const [thesisId, setThesisId] = useState<string>('');
-  const [slots, setSlots] = useState<PreferredDateSlot[]>(INITIAL_SLOTS);
-  const [errorMsg, setErrorMsg] = useState<string>('');
-  const [submittedOk, setSubmittedOk] = useState<boolean>(false);
+  const [globalError, setGlobalError] = useState<string | null>(null);
+  const [submittedOk, setSubmittedOk] = useState(false);
 
   const thesisMap = useMemo(() => new Map(theses.map((t) => [t.id, t])), [theses]);
   const facultyMap = useMemo(() => new Map(faculty.map((f) => [f.id, f])), [faculty]);
   const activeFaculty = facultyMap.get(activeFacultyId);
   const thesisOptions = useMemo<SelectOption[]>(() => theses.map((t) => ({ value: t.id, label: `${t.code} — ${t.title}` })), [theses]);
 
-  const updateSlot = (index: number, patch: Partial<PreferredDateSlot>) => {
-    setSlots((prev) => prev.map((item, i) => (i === index ? { ...item, ...patch } : item)));
-  };
+  const { control, handleSubmit, setError, formState: { errors } } = useForm<Form19Values>({
+    resolver: zodResolver(submitForm19AvailabilityInputSchema),
+    defaultValues: { facultyId: activeFacultyId, thesisId: '', preferredDates: INITIAL_SLOTS },
+  });
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    setErrorMsg('');
+  const onValidSubmit = async (vals: Form19Values) => {
+    setGlobalError(null);
     setSubmittedOk(false);
-    if (!thesisId) {
-      setErrorMsg('يرجى اختيار الرسالة العلمية أولاً.');
-      return;
+    try {
+      await submitForm19.mutateAsync({ ...vals, facultyId: activeFacultyId });
+      setSubmittedOk(true);
+    } catch (err) {
+      applyApiErrorsToForm(err, setError, setGlobalError);
     }
-    if (slots.some((s) => !s.date || !s.startTime || !s.endTime)) {
-      setErrorMsg('يرجى تحديد التاريخ والوقت لجميع المواعيد الثلاثة المفضلة.');
-      return;
-    }
-    submitForm19.mutate({ facultyId: activeFacultyId, thesisId, preferredDates: slots }, { onSuccess: () => setSubmittedOk(true) });
   };
 
   return (
@@ -58,46 +62,46 @@ export function FacultyDatePickerForm19Page() {
         eyebrow="الجدولة والمناقشات · نموذج 19"
         title="اختيار المواعيد المفضلة للمناقشة (نموذج 19)"
         subtitle={`تقديم 3 مواعيد مقترحة للمناقشة عبر تقويم يبدأ بيوم السبت${activeFaculty ? ` — ${activeFaculty.fullName}` : ''}.`}
-        actions={
-          <Link to="/scheduling/studio">
-            <MasarButton variant="secondary" leadingIcon={<Calendar className="h-4 w-4" strokeWidth={1.6} />}>استوديو الجدولة</MasarButton>
-          </Link>
-        }
+        actions={<Link to="/scheduling/studio"><MasarButton variant="secondary" leadingIcon={<Calendar className="h-4 w-4" strokeWidth={1.6} />}>استوديو الجدولة</MasarButton></Link>}
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <MasarCard className="lg:col-span-6">
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <MasarForm onSubmit={handleSubmit(onValidSubmit)} showRequiredLegend errorCount={Object.keys(errors).length} className="space-y-4">
             <div className="flex items-center justify-between border-b border-divider pb-3">
-              <h2 className="font-headline text-title-md text-on-surface">تقديم تفضيلات نموذج 19</h2>
+              <h2 className="font-title text-title-md font-semibold text-on-surface">تقديم تفضيلات نموذج 19</h2>
               <MasarBadge tone="info">3 مواعيد مطلوبة</MasarBadge>
             </div>
-            <MasarSelect label="الرسالة العلمية" value={thesisId} onChange={setThesisId} options={thesisOptions} placeholder="اختر الرسالة المراد جدولتها..." />
+            <Controller control={control} name="thesisId" render={({ field }) => (
+              <MasarSelect label="الرسالة العلمية" required value={field.value} onChange={field.onChange} options={thesisOptions} placeholder="اختر الرسالة المراد جدولتها..." error={errors.thesisId?.message} />
+            )} />
             <div className="space-y-3">
-              {slots.map((slot, idx) => (
-                <div key={idx} className="space-y-3 rounded-lg border border-divider bg-surface-subtle p-3.5">
-                  <p className="text-label-md font-semibold text-primary">الموعد المفضل {idx + 1}</p>
-                  <MasarDatePicker label="تاريخ المناقشة المقترح" value={slot.date} onChange={(date) => updateSlot(idx, { date })} />
-                  <MasarTimeRange label="الفترة الزمنية" startTime={slot.startTime} endTime={slot.endTime} onStartTimeChange={(startTime) => updateSlot(idx, { startTime })} onEndTimeChange={(endTime) => updateSlot(idx, { endTime })} />
-                </div>
-              ))}
+              {[0, 1, 2].map((idx) => {
+                const slotErr = errors.preferredDates?.[idx];
+                return (
+                  <MasarCard key={idx} chamfer="md" innerClassName="bg-surface-subtle space-y-3">
+                    <p className="text-label-md font-semibold text-primary">الموعد المفضل {idx + 1}</p>
+                    <Controller control={control} name={`preferredDates.${idx}.date`} render={({ field }) => (
+                      <MasarDatePicker label="تاريخ المناقشة المقترح" required value={field.value} onChange={(d) => field.onChange(d ?? '')} error={slotErr?.date?.message} />
+                    )} />
+                    <Controller control={control} name={`preferredDates.${idx}`} render={({ field }) => (
+                      <MasarTimeRange label="الفترة الزمنية" required startTime={field.value.startTime} endTime={field.value.endTime} onStartTimeChange={(startTime) => field.onChange({ ...field.value, startTime })} onEndTimeChange={(endTime) => field.onChange({ ...field.value, endTime })} error={slotErr?.endTime?.message ?? slotErr?.startTime?.message} />
+                    )} />
+                  </MasarCard>
+                );
+              })}
             </div>
-            {errorMsg && <p role="alert" className="text-label-sm font-medium text-status-full-cap">{errorMsg}</p>}
-            {submittedOk && (
-              <div className="flex items-center gap-2 bg-active-bg px-3 py-2 text-body-sm text-primary masar-chamfer-sm">
-                <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.6} />
-                <span>تم إرسال المواعيد المفضلة (نموذج 19) بنجاح وإتاحتها لمحرك OR-Tools.</span>
-              </div>
-            )}
+            {globalError && <MasarNotice tone="full-cap">{globalError}</MasarNotice>}
+            {submittedOk && <MasarNotice tone="available" icon={<CheckCircle2 className="h-4 w-4" strokeWidth={1.6} />}>تم إرسال المواعيد المفضلة (نموذج 19) بنجاح وإتاحتها لمحرك الجدولة.</MasarNotice>}
             <MasarButton type="submit" fullWidth disabled={submitForm19.isPending} leadingIcon={<Send className="h-4 w-4" strokeWidth={1.6} />}>
               {submitForm19.isPending ? 'جاري الإرسال...' : 'إرسال تفضيلات المواعيد (نموذج 19)'}
             </MasarButton>
-          </form>
+          </MasarForm>
         </MasarCard>
 
         <div className="space-y-4 lg:col-span-6">
           <div className="flex items-center justify-between">
-            <h2 className="font-headline text-title-md text-on-surface">التفضيلات المسجلة مسبقاً</h2>
+            <h2 className="font-headline text-headline-md text-on-surface">التفضيلات المسجلة مسبقاً</h2>
             <span className="font-mono text-mono-sm text-on-surface-muted tabular-nums">{form19List.length} سجل</span>
           </div>
           {form19List.map((entry) => {
@@ -113,13 +117,13 @@ export function FacultyDatePickerForm19Page() {
                   <p className="text-label-md text-on-surface-muted">{member?.fullName ?? entry.facultyId} · {formatArabicDate(entry.submittedAt)}</p>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                     {entry.preferredDates.map((pref, i) => (
-                      <div key={i} className="rounded-lg border border-divider bg-surface-subtle px-2.5 py-2">
+                      <MasarCard key={i} chamfer="md" padded={false} innerClassName="bg-surface-subtle px-2.5 py-2">
                         <p className="flex items-center gap-1 text-label-sm font-medium text-on-surface tabular-nums">
                           <CalendarClock className="h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={1.6} />
                           <span>{formatArabicDate(pref.date)}</span>
                         </p>
                         <p className="mt-0.5 font-mono text-label-sm text-on-surface-muted tabular-nums">{pref.startTime} – {pref.endTime}</p>
-                      </div>
+                      </MasarCard>
                     ))}
                   </div>
                 </div>

@@ -2,19 +2,18 @@ import { Link } from 'react-router';
 import { ArrowLeft, CalendarClock, CheckSquare, FilePlus2, MessageCircle, UserCheck } from 'lucide-react';
 import { MasarBadge, MasarButton, MasarCard, MasarPageHeader, MasarThesisStepper, type StepperStage } from '@/components/masar';
 import { buildFourStageThesisSteps, computeThesisDelayDays } from '@/domain/rules';
-import { useFacultyList, useRooms, useScheduleSlots, useStudentsList, useThesesList } from '@/hooks/queries/useMasarQueries';
+import { useFacultyList, useRooms, useScheduleSlots, useStudentDetail, useThesesList } from '@/hooks/queries/useMasarQueries';
 import { buildWhatsAppUrl, formatArabicDate, getArabicMonogram } from '@/lib/utils';
 import { useUiStore } from '@/stores/useUiStore';
 
 export function StudentDashboardPage() {
   const activeStudentId = useUiStore((s) => s.activeStudentId);
-  const { data: students = [] } = useStudentsList();
+  const { data: student } = useStudentDetail(activeStudentId);
   const { data: theses = [] } = useThesesList();
   const { data: facultyList = [] } = useFacultyList();
   const { data: scheduleSlots = [] } = useScheduleSlots();
   const { data: rooms = [] } = useRooms();
 
-  const student = students.find((s) => s.id === activeStudentId) ?? students[0];
   const thesis = (student ? theses.find((t) => t.studentId === student.id) : undefined) ?? theses[0];
   const supervisor = thesis?.supervisorId ? facultyList.find((f) => f.id === thesis.supervisorId) : undefined;
   const defenseSlot = thesis ? scheduleSlots.find((slot) => slot.thesisId === thesis.id) : undefined;
@@ -39,7 +38,7 @@ export function StudentDashboardPage() {
         title={student ? `مرحباً، ${student.fullName}` : 'لوحة طالب الدراسات العليا'}
         subtitle={thesis ? `${thesis.code} — ${thesis.title}` : 'متابعة مراحل رسالة الماجستير'}
         actions={
-          <Link to="/supervision/proposals">
+          <Link to="/supervision/student-advisors">
             <MasarButton variant="secondary" leadingIcon={<FilePlus2 className="h-4 w-4" strokeWidth={1.6} />}>
               خطة البحث والمشرف (نموذج 13)
             </MasarButton>
@@ -62,7 +61,7 @@ export function StudentDashboardPage() {
             {supervisor ? (
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center bg-primary/10 font-headline text-lg font-bold text-primary masar-chamfer-sm">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[3px] bg-primary/10 font-title text-lg font-bold text-primary">
                     {getArabicMonogram(supervisor.fullName)}
                   </span>
                   <div className="min-w-0">
@@ -107,11 +106,11 @@ export function StudentDashboardPage() {
               {defenseRoom && <p className="mt-0.5 text-label-sm text-on-surface-muted">القاعة: {defenseRoom.name} — {defenseRoom.building}</p>}
             </li>
             <li className="flex flex-wrap gap-4 pt-3">
-              <Link to="/supervision/theses" className="inline-flex items-center gap-1.5 text-label-md font-medium text-primary hover:underline">
-                <span>متابعة قائمة التعديلات والمراجعة</span><ArrowLeft className="h-4 w-4" strokeWidth={1.6} />
+              <Link to="/scheduling/student-defense" className="inline-flex items-center gap-1.5 text-label-md font-medium text-primary hover:underline">
+                <span>متابعة المناقشة وقائمة التعديلات</span><ArrowLeft className="h-4 w-4" strokeWidth={1.6} />
               </Link>
-              <Link to="/scheduling/studio" className="inline-flex items-center gap-1.5 text-label-md font-medium text-primary hover:underline">
-                <span>جدول المناقشات</span><ArrowLeft className="h-4 w-4" strokeWidth={1.6} />
+              <Link to="/admin/forms-center" className="inline-flex items-center gap-1.5 text-label-md font-medium text-primary hover:underline">
+                <span>النماذج الرسمية المعتمدة</span><ArrowLeft className="h-4 w-4" strokeWidth={1.6} />
               </Link>
             </li>
           </ul>

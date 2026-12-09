@@ -1,15 +1,14 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { Building2, CalendarCheck2, Cpu, RotateCcw, Users } from 'lucide-react';
+import { CalendarPlus, Cpu, RotateCcw, Users } from 'lucide-react';
 import {
-  MasarAsyncJobBanner, MasarBadge, MasarButton, MasarCard, MasarDataTable,
-  MasarDatePicker, MasarPageHeader, MasarSelect, MasarStatCard, MasarTimeRange,
-  type AsyncJobState, type SelectOption, type TableColumn,
+  MasarAsyncJobBanner, MasarBadge, MasarButton, MasarCard, MasarDataTable, MasarDatePicker,
+  MasarManualSessionModal, MasarMetricStrip, MasarPageHeader, MasarSelect, MasarTimeRange,
+  type AsyncJobState, type MasarMetricItem, type SelectOption, type TableColumn,
 } from '@/components/masar';
 import type { DefenseScheduleSlot } from '@/domain/schemas';
 import {
-  useAsyncJobPolling, useRooms, useScheduleSlots,
-  useStartAsyncJob, useStudentsList, useThesesList,
+  useAsyncJobPolling, useCommittees, useRooms, useScheduleSlots, useStartAsyncJob, useStudentsList, useThesesList,
 } from '@/hooks/queries/useMasarQueries';
 import { formatArabicDate } from '@/lib/utils';
 
@@ -18,8 +17,10 @@ export function SchedulingStudioPage() {
   const { data: rooms = [] } = useRooms();
   const { data: theses = [] } = useThesesList();
   const { data: students = [] } = useStudentsList();
+  const { data: committees = [] } = useCommittees();
   const startJob = useStartAsyncJob();
   const [activeJobId, setActiveJobId] = useState<string | null>(null);
+  const [manualModalOpen, setManualModalOpen] = useState(false);
   const { data: polledJob } = useAsyncJobPolling(activeJobId);
   const [roomFilter, setRoomFilter] = useState<string>('all');
   const [dateFilter, setDateFilter] = useState<string | null>(null);
@@ -91,9 +92,14 @@ export function SchedulingStudioPage() {
 
   const availableRooms = rooms.filter((r) => r.status === 'available').length;
   const confirmedCount = slots.filter((s) => s.status === 'confirmed').length;
+  const metrics: MasarMetricItem[] = [
+    { id: 'total', label: 'المناقشات المجدولة', value: slots.length, tone: 'primary' },
+    { id: 'confirmed', label: 'المواعيد المؤكدة', value: confirmedCount, tone: 'available' },
+    { id: 'rooms', label: 'قاعات تقنية المعلومات المتاحة', value: `${availableRooms}/${rooms.length}`, tone: 'default' },
+  ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <MasarPageHeader
         eyebrow="الجدولة والمناقشات · استوديو OR-Tools"
         title="استوديو الجدولة الذكية للمناقشات"
@@ -103,6 +109,9 @@ export function SchedulingStudioPage() {
             <Link to="/scheduling/committees">
               <MasarButton variant="secondary" leadingIcon={<Users className="h-4 w-4" strokeWidth={1.6} />}>لجان المناقشة (نموذج 17)</MasarButton>
             </Link>
+            <MasarButton variant="secondary" onClick={() => setManualModalOpen(true)} leadingIcon={<CalendarPlus className="h-4 w-4" strokeWidth={1.6} />}>
+              حجز جلسة يدويًا
+            </MasarButton>
             <MasarButton variant="primary" disabled={startJob.isPending || polledJob?.status === 'queued' || polledJob?.status === 'running'} onClick={handleRunOptimization} leadingIcon={<Cpu className="h-4 w-4" strokeWidth={1.6} />}>
               تشغيل تحسين OR-Tools
             </MasarButton>
@@ -110,22 +119,25 @@ export function SchedulingStudioPage() {
         }
       />
       {jobBannerState && <MasarAsyncJobBanner job={jobBannerState} onRetry={handleRunOptimization} />}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <MasarStatCard label="المناقشات المجدولة" value={slots.length} icon={<CalendarCheck2 className="h-4 w-4" strokeWidth={1.6} />} tone="primary" />
-        <MasarStatCard label="المواعيد المؤكدة" value={confirmedCount} tone="available" />
-        <MasarStatCard label="قاعات تقنية المعلومات المتاحة" value={`${availableRooms}/${rooms.length}`} icon={<Building2 className="h-4 w-4" strokeWidth={1.6} />} />
-      </div>
+      <MasarMetricStrip items={metrics} />
       <MasarCard chamfer="md">
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
-          <MasarSelect label="تصفية حسب القاعة" value={roomFilter} onChange={(v) => { setRoomFilter(v); setPage(1); }} options={roomOptions} />
-          <MasarDatePicker label="تصفية حسب التاريخ (يبدأ بالسبت)" value={dateFilter} onChange={(d) => { setDateFilter(d); setPage(1); }} />
-          <MasarTimeRange label="نطاق الوقت السريع" startTime={startFilter} endTime={endFilter} onStartTimeChange={(t) => { setStartFilter(t); setPage(1); }} onEndTimeChange={(t) => { setEndFilter(t); setPage(1); }} />
-          <div className="flex items-end">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="lg:col-span-3">
+            <MasarSelect label="تصفية حسب القاعة" value={roomFilter} onChange={(v) => { setRoomFilter(v); setPage(1); }} options={roomOptions} />
+          </div>
+          <div className="lg:col-span-3">
+            <MasarDatePicker label="تصفية حسب التاريخ (يبدأ بالسبت)" value={dateFilter} onChange={(d) => { setDateFilter(d); setPage(1); }} />
+          </div>
+          <div className="lg:col-span-4">
+            <MasarTimeRange label="نطاق الوقت السريع" startTime={startFilter} endTime={endFilter} onStartTimeChange={(t) => { setStartFilter(t); setPage(1); }} onEndTimeChange={(t) => { setEndFilter(t); setPage(1); }} />
+          </div>
+          <div className="flex items-end lg:col-span-2">
             <MasarButton variant="ghost" fullWidth onClick={resetFilters} leadingIcon={<RotateCcw className="h-4 w-4" strokeWidth={1.6} />}>إعادة ضبط التصفية</MasarButton>
           </div>
         </div>
       </MasarCard>
       <MasarDataTable columns={columns} data={paginatedSlots} getRowId={(s) => s.id} page={page} pageSize={pageSize} totalCount={filteredSlots.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
+      <MasarManualSessionModal open={manualModalOpen} onOpenChange={setManualModalOpen} committees={committees} theses={theses} rooms={rooms} />
     </div>
   );
 }

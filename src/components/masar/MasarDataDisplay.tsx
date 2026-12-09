@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import * as Checkbox from '@radix-ui/react-checkbox';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Drawer as VaulDrawer } from 'vaul';
@@ -18,10 +18,10 @@ export interface MasarQuotaBarProps {
 }
 
 /**
- * 7-slot National Supervision Quota Bar:
+ * 7-slot National Supervision Quota Bar (unchamfered 3px cells since < 32px):
  * - Solid ZU Royal Blue (`bg-primary`) for University of Zawia students
  * - Hatched Academic Gold (`.slot-external-hatched`) for external Libyan universities
- * - Empty subtle warm stone (`bg-surface-subtle`) for remaining capacity
+ * - Empty subtle stone (`bg-surface-subtle`) for remaining capacity
  */
 export function MasarQuotaBar({
   localCount,
@@ -58,7 +58,7 @@ export function MasarQuotaBar({
             <span
               key={i}
               className={cn(
-                'block border masar-chamfer-xs',
+                'block rounded-[3px] border',
                 compact ? 'h-2' : 'h-2.5',
                 kind === 'local' && 'border-primary bg-primary',
                 kind === 'external' && 'border-gold-accent slot-external-hatched',
@@ -82,12 +82,12 @@ export function MasarQuotaBar({
       </div>
       {showLegend && (
         <div className="flex flex-wrap items-center gap-3 text-label-sm text-on-surface-muted">
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-3 bg-primary masar-chamfer-xs" />
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-3 rounded-[3px] bg-primary" />
             <span>جامعة الزاوية ({safeLocal})</span>
           </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-3 border border-gold-accent slot-external-hatched masar-chamfer-xs" />
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-3 rounded-[3px] border border-gold-accent slot-external-hatched" />
             <span>جامعات أخرى ({safeExternal})</span>
           </span>
         </div>
@@ -169,8 +169,8 @@ export function MasarDataTable<T>({
   const endItem = Math.min(totalCount, page * pageSize);
 
   return (
-    <div className={cn('overflow-hidden rounded-xl border border-[#DDE2EA] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]', className)}>
-      <div>
+    <div className={cn('bg-[#D4D8DF] p-px masar-chamfer-lg', className)}>
+      <div className="overflow-hidden bg-[#FFFFFF] masar-chamfer-lg">
         {/* Mobile 390px Stacked-Card Fallback */}
         <div className="divide-y divide-divider md:hidden">
           {data.length === 0 ? (
@@ -187,7 +187,7 @@ export function MasarDataTable<T>({
                   className={cn(
                     'flex flex-col gap-2 px-4 py-3.5 transition-colors duration-[120ms]',
                     onRowClick && 'cursor-pointer',
-                    isActive ? 'bg-active-bg' : isSelected ? 'bg-active-bg/60' : 'bg-surface'
+                    isActive ? 'bg-active-bg' : isSelected ? 'bg-active-bg/60' : 'bg-[#FFFFFF]'
                   )}
                 >
                   {selectable && (
@@ -199,7 +199,7 @@ export function MasarDataTable<T>({
                         aria-label="تحديد الصف"
                         className="inline-flex h-11 w-11 items-center justify-center"
                       >
-                        <span className="inline-flex h-[18px] w-[18px] items-center justify-center border border-input-border bg-surface text-on-primary masar-chamfer-xs">
+                        <span className="inline-flex h-[18px] w-[18px] items-center justify-center rounded-[3px] border border-input-border bg-[#FFFFFF] text-on-primary">
                           <Checkbox.Indicator>
                             <Check className="h-3 w-3 text-primary" strokeWidth={2.2} />
                           </Checkbox.Indicator>
@@ -236,7 +236,7 @@ export function MasarDataTable<T>({
                       }
                       onCheckedChange={toggleAll}
                       aria-label="تحديد جميع الصفوف"
-                      className="inline-flex h-[18px] w-[18px] items-center justify-center border border-input-border bg-surface text-on-primary masar-chamfer-xs data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary"
+                      className="inline-flex h-[18px] w-[18px] items-center justify-center rounded-[3px] border border-input-border bg-[#FFFFFF] text-on-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary"
                     >
                       <Checkbox.Indicator>
                         <Check className="h-3 w-3" strokeWidth={2.2} />
@@ -249,7 +249,7 @@ export function MasarDataTable<T>({
                     key={col.key}
                     style={col.width ? { width: col.width } : undefined}
                     className={cn(
-                      'px-3.5 py-3 text-label-md font-semibold text-on-surface-muted whitespace-nowrap',
+                      'px-3 py-3 text-label-md font-semibold text-on-surface-muted whitespace-nowrap',
                       col.align === 'center'
                         ? 'text-center'
                         : col.align === 'end'
@@ -300,7 +300,7 @@ export function MasarDataTable<T>({
                             checked={isSelected}
                             onCheckedChange={() => toggleRow(rowId)}
                             aria-label="تحديد الصف"
-                            className="inline-flex h-[18px] w-[18px] items-center justify-center border border-input-border bg-surface text-on-primary masar-chamfer-xs data-[state=checked]:border-primary data-[state=checked]:bg-primary"
+                            className="inline-flex h-[18px] w-[18px] items-center justify-center rounded-[3px] border border-input-border bg-[#FFFFFF] text-on-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary"
                           >
                             <Checkbox.Indicator>
                               <Check className="h-3 w-3" strokeWidth={2.2} />
@@ -312,7 +312,7 @@ export function MasarDataTable<T>({
                         <td
                           key={col.key}
                           className={cn(
-                            'px-3.5 py-2.5 text-body-sm text-on-surface',
+                            'px-3 py-2.5 text-body-sm text-on-surface',
                             col.align === 'center'
                               ? 'text-center'
                               : col.align === 'end'
@@ -389,7 +389,7 @@ export function MasarDataTable<T>({
 export interface MasarFloatingBulkBarProps {
   selectedCount: number;
   onClear: () => void;
-  actions: ReactNode;
+  actions: React.ReactNode;
   className?: string;
 }
 
@@ -409,9 +409,9 @@ export function MasarFloatingBulkBar({
       )}
     >
       <div className="bg-primary p-px masar-chamfer-md popover-shadow">
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-surface px-4 py-3 masar-chamfer-md">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FFFFFF] px-4 py-3 masar-chamfer-md">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-7 min-w-[28px] items-center justify-center bg-primary px-2 font-mono text-mono-sm font-semibold text-on-primary tabular-nums masar-chamfer-xs">
+            <span className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-[3px] bg-primary px-2 font-mono text-mono-sm font-semibold text-on-primary tabular-nums">
               {selectedCount}
             </span>
             <span className="text-title-sm text-on-surface">
@@ -424,7 +424,7 @@ export function MasarFloatingBulkBar({
               type="button"
               onClick={onClear}
               aria-label="إلغاء التحديد"
-              className="flex h-8 w-8 items-center justify-center text-on-surface-muted hover:bg-surface-hover hover:text-on-surface masar-chamfer-xs"
+              className="flex h-9 w-9 items-center justify-center rounded-[3px] text-on-surface-muted hover:bg-surface-hover hover:text-on-surface"
             >
               <X className="h-4 w-4" strokeWidth={1.6} />
             </button>
@@ -440,8 +440,8 @@ export interface MasarDrawerProps {
   onOpenChange: (open: boolean) => void;
   title: string;
   subtitle?: string;
-  footer?: ReactNode;
-  children: ReactNode;
+  footer?: React.ReactNode;
+  children: React.ReactNode;
 }
 
 function useIsMobileViewport(): boolean {
@@ -461,7 +461,7 @@ function useIsMobileViewport(): boolean {
 /**
  * Dual-mode inspector:
  * - Desktop: 440px end-side (left in RTL) flat editorial inspector drawer
- * - Mobile (390px): Vaul bottom sheet with chamfered top-left corner
+ * - Mobile (390px): Vaul bottom sheet with 16px chamfered top-left corner
  */
 export function MasarDrawer({
   open,
@@ -478,8 +478,8 @@ export function MasarDrawer({
       <VaulDrawer.Root open={open} onOpenChange={onOpenChange}>
         <VaulDrawer.Portal>
           <VaulDrawer.Overlay className="fixed inset-0 z-50 bg-on-canvas/35" />
-          <VaulDrawer.Content className="fixed inset-x-0 bottom-0 z-50 flex max-h-[88vh] flex-col bg-border pt-px masar-chamfer-top-lg sheet-shadow focus:outline-none">
-            <div className="flex max-h-[88vh] flex-col bg-surface masar-chamfer-top-lg">
+          <VaulDrawer.Content className="fixed inset-x-0 bottom-0 z-50 flex max-h-[88vh] flex-col bg-[#D4D8DF] pt-px masar-chamfer-top-lg sheet-shadow focus:outline-none">
+            <div className="flex max-h-[88vh] flex-col bg-[#FFFFFF] masar-chamfer-top-lg">
               <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-input-border" />
               <div className="flex items-start justify-between gap-3 border-b border-divider px-4 py-3.5">
                 <div className="min-w-0">
@@ -496,7 +496,7 @@ export function MasarDrawer({
                   type="button"
                   onClick={() => onOpenChange(false)}
                   aria-label="إغلاق اللوحة"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center text-on-surface-muted hover:bg-surface-hover masar-chamfer-xs"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[3px] text-on-surface-muted hover:bg-surface-hover"
                 >
                   <X className="h-4 w-4" strokeWidth={1.6} />
                 </button>
@@ -518,7 +518,7 @@ export function MasarDrawer({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-on-canvas/25 transition-opacity duration-[200ms]" />
-        <Dialog.Content className="fixed inset-y-0 end-0 z-50 flex w-full max-w-[440px] flex-col border-s border-border bg-surface text-on-surface focus:outline-none">
+        <Dialog.Content className="fixed inset-y-0 end-0 z-50 flex w-full max-w-[440px] flex-col border-s border-border bg-[#FFFFFF] text-on-surface focus:outline-none">
           <div className="flex items-start justify-between gap-3 border-b border-divider px-5 py-4">
             <div className="min-w-0">
               <Dialog.Title className="font-headline text-headline-md text-on-surface">
@@ -534,7 +534,7 @@ export function MasarDrawer({
               <button
                 type="button"
                 aria-label="إغلاق اللوحة"
-                className="flex h-9 w-9 shrink-0 items-center justify-center text-on-surface-muted hover:bg-surface-hover masar-chamfer-xs"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[3px] text-on-surface-muted hover:bg-surface-hover"
               >
                 <X className="h-4 w-4" strokeWidth={1.6} />
               </button>

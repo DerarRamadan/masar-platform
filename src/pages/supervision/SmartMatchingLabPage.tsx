@@ -2,14 +2,28 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowUpLeft, Sparkles } from 'lucide-react';
 import {
-  MasarAsyncJobBanner, MasarBadge, MasarButton, MasarCard,
-  MasarExplainableMatchCard, MasarPageHeader, MasarSelect,
-  type AsyncJobState, type MatchCandidate, type SelectOption,
+  MasarAsyncJobBanner,
+  MasarBadge,
+  MasarButton,
+  MasarCard,
+  MasarExplainableMatchCard,
+  MasarInlineTags,
+  MasarNotice,
+  MasarPageHeader,
+  MasarSelect,
+  MasarStageLockBanner,
+  type AsyncJobState,
+  type MatchCandidate,
+  type SelectOption,
 } from '@/components/masar';
 import { validateSupervisorAssignment } from '@/domain/rules';
 import {
-  useAssignSupervisor, useAsyncJobPolling, useFacultyList,
-  useMatchRecommendations, useStartAsyncJob, useThesesList,
+  useAssignSupervisor,
+  useAsyncJobPolling,
+  useFacultyList,
+  useMatchRecommendations,
+  useStartAsyncJob,
+  useThesesList,
 } from '@/hooks/queries/useMasarQueries';
 
 export function SmartMatchingLabPage() {
@@ -97,26 +111,27 @@ export function SmartMatchingLabPage() {
           </Link>
         ) : null}
       />
-      <MasarCard chamfer="md" className="space-y-4">
+      <MasarCard chamfer="md" innerClassName="space-y-4">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:items-end">
           <div className="md:col-span-2">
             <MasarSelect label="اختر الرسالة المستهدفة للمطابقة" value={targetThesisId} onChange={(val) => { setManualThesisId(val); setNotice(null); }} options={thesisOptions} />
           </div>
-          <MasarButton fullWidth disabled={!targetThesisId || startAsyncJob.isPending} leadingIcon={<Sparkles className="h-4 w-4" strokeWidth={1.6} />} onClick={handleRunMatching}>
+          <MasarButton fullWidth disabled={!targetThesisId || Boolean(targetThesis?.supervisorId) || startAsyncJob.isPending} leadingIcon={<Sparkles className="h-4 w-4" strokeWidth={1.6} />} onClick={handleRunMatching}>
             {startAsyncJob.isPending ? 'جاري تشغيل المطابقة...' : 'تشغيل المطابقة الذكية'}
           </MasarButton>
         </div>
+        {targetThesis?.supervisorId && (
+          <MasarStageLockBanner title="الرسالة مسندة بالفعل لمشرف أكاديمي" reason="لا يمكن تشغيل المطابقة الذكية على رسالة تم اعتماد مشرفها مسبقاً." />
+        )}
         {targetThesis && (
-          <div className="flex flex-wrap items-center gap-2 border-t border-divider pt-3">
+          <div className="flex flex-wrap items-center gap-3 border-t border-divider pt-3">
             <MasarBadge tone={targetThesis.supervisorId ? 'available' : 'near-cap'}>{targetThesis.supervisorId ? 'مسندة لمشرف' : 'غير مسندة'}</MasarBadge>
-            {targetThesis.keywords.map((kw) => (
-              <span key={kw} className="border border-border bg-surface-subtle px-2 py-0.5 text-label-sm text-on-surface masar-chamfer-xs">{kw}</span>
-            ))}
+            <MasarInlineTags items={targetThesis.keywords} />
           </div>
         )}
       </MasarCard>
       <MasarAsyncJobBanner job={jobBannerState} onRetry={handleRunMatching} />
-      {notice && <p className="text-body-sm font-medium text-primary">{notice}</p>}
+      {notice && <MasarNotice tone="info">{notice}</MasarNotice>}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {candidates.map((candidate) => (
           <MasarExplainableMatchCard

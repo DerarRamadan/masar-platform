@@ -18,7 +18,7 @@
     margin: 0;
     background-color: var(--masar-canvas);
     color: var(--masar-on-canvas);
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Strip native number spinners globally */
@@ -34,69 +34,6 @@
   }
 }
 
-/* Unified Hybrid Chamfer + 3px Micro-Radius */
-.masar-chamfer-lg {
-  clip-path: polygon(
-    18px 0%,
-    100% 0%,
-    100% calc(100% - 18px),
-    calc(100% - 18px) 100%,
-    0% 100%,
-    0% 18px
-  );
-  border-top-right-radius: 3px;
-  border-bottom-left-radius: 3px;
-}
-
-.masar-chamfer-md {
-  clip-path: polygon(
-    12px 0%,
-    100% 0%,
-    100% calc(100% - 12px),
-    calc(100% - 12px) 100%,
-    0% 100%,
-    0% 12px
-  );
-  border-top-right-radius: 3px;
-  border-bottom-left-radius: 3px;
-}
-
-.masar-chamfer-sm {
-  clip-path: polygon(
-    10px 0%,
-    100% 0%,
-    100% calc(100% - 10px),
-    calc(100% - 10px) 100%,
-    0% 100%,
-    0% 10px
-  );
-  border-top-right-radius: 3px;
-  border-bottom-left-radius: 3px;
-}
-
-.masar-chamfer-xs {
-  clip-path: polygon(
-    6px 0%,
-    100% 0%,
-    100% calc(100% - 6px),
-    calc(100% - 6px) 100%,
-    0% 100%,
-    0% 6px
-  );
-  border-top-right-radius: 3px;
-  border-bottom-left-radius: 3px;
-}
-
-.masar-chamfer-top-lg {
-  clip-path: polygon(18px 0%, 100% 0%, 100% 100%, 0% 100%, 0% 18px);
-  border-top-right-radius: 3px;
-}
-
-.masar-chamfer-top-md {
-  clip-path: polygon(12px 0%, 100% 0%, 100% 100%, 0% 100%, 0% 12px);
-  border-top-right-radius: 3px;
-}
-
 /* External University Quota Slot — Academic Gold Hatched Pattern */
 .slot-external-hatched {
   background-color: rgba(197, 186, 115, 0.24);
@@ -109,13 +46,13 @@
   );
 }
 
-/* Editorial Shadows & Halos */
+/* Editorial Shadows & Halos (filter drop-shadow preserves chamfered silhouettes) */
 .popover-shadow {
-  box-shadow: var(--masar-popover-shadow);
+  filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.12));
 }
 
 .sheet-shadow {
-  box-shadow: var(--masar-sheet-shadow);
+  filter: drop-shadow(0 -8px 20px rgba(15, 23, 42, 0.10));
 }
 
 .focus-halo {
@@ -195,11 +132,4 @@
 }
 .masar-btn-destructive svg {
   color: #FFFFFF !important;
-}
-
-/* Print support for Official Forms Center (Forms 3, 12, 13, 17, 21, 25) */
-@media print {
-  body {
-    background: #FFFFFF !important;
-  }
 }

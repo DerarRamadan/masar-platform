@@ -1,144 +1,138 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, EyeOff, GraduationCap, Lock, Mail, ShieldCheck, UserCheck, Users } from 'lucide-react';
-import { MasarBadge, MasarButton, MasarCard, MasarInput } from '@/components/masar';
+import { MasarBadge, MasarButton, MasarCard, MasarForm, MasarInput, MasarNotice } from '@/components/masar';
 import type { DemoRole } from '@/domain/schemas';
+import { loginInputSchema, type LoginInput } from '@/domain/validation';
+import { applyApiErrorsToForm } from '@/lib/apiErrors';
+import { masarAuthApi } from '@/repositories';
 import { useUiStore } from '@/stores/useUiStore';
 
-interface DemoLauncherItem {
+interface QuickRoleItem {
   role: DemoRole;
   label: string;
-  subtitle: string;
   route: string;
+  email?: string;
   icon: typeof Users;
 }
 
-const INTERNAL_ROLES: ReadonlyArray<DemoLauncherItem> = [
-  { role: 'coordinator', label: 'منسق القسم', subtitle: 'إدارة الرسائل، السقف 7/7، وجدولة المناقشات', route: '/dashboard/coordinator', icon: ShieldCheck },
-  { role: 'faculty', label: 'عضو هيئة التدريس', subtitle: 'د. زايد العربي خليفة — متابعة نموذج 10 و 19', route: '/dashboard/faculty', icon: UserCheck },
-  { role: 'student', label: 'طالب الدراسات العليا', subtitle: 'متابعة مراحل الرسالة والتواصل مع المشرف', route: '/dashboard/student', icon: GraduationCap },
-];
+const DEMO_PASS = 'Masar@2026';
 
-const EXTERNAL_PORTALS: ReadonlyArray<DemoLauncherItem> = [
-  { role: 'blind_reviewer', label: 'بوابة المحكم السري (نموذج 23)', subtitle: 'دخول مباشر بدون حساب · هوية محجوبة', route: '/external/blind-review/blind-tok-2026-01', icon: EyeOff },
-  { role: 'external_examiner', label: 'بوابة الممتحن الخارجي (نموذج 19/22)', subtitle: 'دخول مباشر بالرمز الآمن لتأكيد الموعد', route: '/external/examiner/exam-tok-2026-01', icon: Users },
+const QUICK_COMMITTEE_ACCOUNTS: ReadonlyArray<QuickRoleItem> = [
+  { role: 'coordinator', label: 'منسق الدراسات العليا (Coordinator — z.khalifa)', route: '/dashboard/coordinator', email: 'z.khalifa@zu.edu.ly', icon: ShieldCheck },
+  { role: 'faculty', label: 'عضو هيئة تدريس (Faculty — fac-02)', route: '/dashboard/faculty', email: 's.sharoun@zu.edu.ly', icon: UserCheck },
+  { role: 'student', label: 'طالب دراسات عليا (Student — stu-01)', route: '/dashboard/student', email: 'a.shaibani.pg@zu.edu.ly', icon: GraduationCap },
+  { role: 'blind_reviewer', label: 'المقيم السري (نموذج 23)', route: '/external/blind-review/blind-tok-2026-01', icon: EyeOff },
+  { role: 'external_examiner', label: 'الممتحن الخارجي (نموذج 19)', route: '/external/examiner/exam-tok-2026-01', icon: Users },
 ];
 
 export function LoginPage() {
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const setDemoRole = useUiStore((s) => s.setDemoRole);
-  const [email, setEmail] = useState('coordinator@zu.edu.ly');
-  const [password, setPassword] = useState('••••••••••');
-  const [error, setError] = useState<string | null>(null);
+  const setAuthenticatedSession = useUiStore((s) => s.setAuthenticatedSession);
+  const signInAsRole = useUiStore((s) => s.signInAsRole);
+  const [globalError, setGlobalError] = useState<string | null>(null);
+  const [busyRole, setBusyRole] = useState<string | null>(null);
 
-  const launchRole = (role: DemoRole, route: string) => {
-    setDemoRole(role);
-    navigate(route);
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginInput>({
+    resolver: zodResolver(loginInputSchema),
+    defaultValues: { email: 'z.khalifa@zu.edu.ly', password: DEMO_PASS },
+  });
+
+  const performLogin = async (email: string, password: string, preferredRoute?: string) => {
+    setGlobalError(null);
+    try {
+      const res = await masarAuthApi.login(email, password);
+      queryClient.clear();
+      setAuthenticatedSession({
+        role: res.user.role,
+        userId: res.user.id,
+        token: res.token,
+        fontScale: res.user.fontSizeScale,
+      });
+      const fallbackRoute =
+        res.user.role === 'student'
+          ? '/dashboard/student'
+          : res.user.role === 'faculty'
+            ? '/dashboard/faculty'
+            : '/dashboard/coordinator';
+      navigate(preferredRoute ?? fallbackRoute);
+    } catch (err) {
+      applyApiErrorsToForm(err, setError, setGlobalError);
+    }
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const trimmed = email.trim().toLowerCase();
-    if (!trimmed.includes('@') || password.trim().length < 4) {
-      setError('يرجى إدخال البريد الجامعي وكلمة المرور بشكل صحيح.');
+  const launchQuickAccount = async (item: QuickRoleItem) => {
+    if (!item.email) {
+      signInAsRole(item.role);
+      navigate(item.route);
       return;
     }
-    setError(null);
-    if (trimmed.includes('student') || trimmed.includes('stu')) {
-      launchRole('student', '/dashboard/student');
-    } else if (trimmed.includes('zayed') || trimmed.includes('faculty')) {
-      launchRole('faculty', '/dashboard/faculty');
-    } else {
-      launchRole('coordinator', '/dashboard/coordinator');
-    }
+    setBusyRole(item.role);
+    await performLogin(item.email, DEMO_PASS, item.route);
+    setBusyRole(null);
   };
 
   return (
-    <main className="min-h-screen bg-canvas px-4 py-8 sm:py-12">
-      <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-6 lg:grid-cols-12">
-        <MasarCard chamfer="lg" className="lg:col-span-6">
+    <main className="flex min-h-screen items-center justify-center bg-canvas px-4 py-8 sm:py-12">
+      <div className="w-full max-w-xl">
+        <MasarCard chamfer="lg">
           <div className="space-y-6">
-            <div className="flex items-center gap-3 border-b border-divider pb-5">
+            <div className="flex items-center gap-3.5 border-b border-divider pb-5">
               <img src="/logos/zu-logo.png" alt="شعار جامعة الزاوية" className="h-14 w-14 shrink-0 object-contain" />
               <div className="min-w-0">
-                <MasarBadge tone="info">منصة مسار · الدراسات العليا</MasarBadge>
-                <h1 className="mt-1 font-headline text-headline-md text-on-canvas">تسجيل الدخول المؤسسي</h1>
-                <p className="text-body-sm text-on-surface-muted">جامعة الزاوية — كلية تقنية المعلومات</p>
+                <MasarBadge tone="info">جامعة الزاوية · كلية تقنية المعلومات</MasarBadge>
+                <h1 className="mt-1 font-headline text-headline-md text-on-canvas">تسجيل الدخول إلى منصة مسار</h1>
+                <p className="text-body-sm text-on-surface-muted">نظام إدارة رسائل الماجستير والإشراف الأكاديمي — قسم هندسة البرمجيات</p>
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <MasarInput
-                type="email"
-                label="البريد الإلكتروني الجامعي"
-                placeholder="name@zu.edu.ly"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                leadingIcon={<Mail className="h-4 w-4" strokeWidth={1.6} />}
-                error={error ?? undefined}
-                autoComplete="email"
-              />
-              <MasarInput
-                type="password"
-                label="كلمة المرور"
-                placeholder="أدخل كلمة المرور"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                leadingIcon={<Lock className="h-4 w-4" strokeWidth={1.6} />}
-                autoComplete="current-password"
-              />
+            <MasarForm onSubmit={handleSubmit((vals) => performLogin(vals.email, vals.password))} allowEnterSubmit errorCount={Object.keys(errors).length} className="space-y-4">
+              <MasarInput type="email" label="البريد الجامعي أو الرقم الأكاديمي" required placeholder="name@zu.edu.ly" leadingIcon={<Mail className="h-4 w-4" strokeWidth={1.6} />} error={errors.email?.message} autoComplete="email" {...register('email')} />
+              <MasarInput type="password" label="كلمة المرور" required placeholder="أدخل كلمة المرور" leadingIcon={<Lock className="h-4 w-4" strokeWidth={1.6} />} error={errors.password?.message} autoComplete="current-password" {...register('password')} />
+              {globalError && <MasarNotice tone="full-cap">{globalError}</MasarNotice>}
               <div className="flex items-center justify-between pt-1">
-                <Link to="/reset-password" className="text-label-md font-medium text-primary hover:underline">
-                  نسيت كلمة المرور؟
-                </Link>
-                <span className="font-mono text-label-sm text-on-surface-muted">zu.edu.ly</span>
+                <Link to="/reset-password" className="text-label-md font-medium text-primary hover:underline">نسيت كلمة المرور؟</Link>
+                <span className="font-mono text-label-sm text-on-surface-muted" dir="ltr">zu.edu.ly</span>
               </div>
-              <MasarButton type="submit" fullWidth size="lg" trailingIcon={<ArrowLeft className="h-4 w-4" strokeWidth={1.6} />}>
-                دخول إلى المنصة
+              <MasarButton type="submit" fullWidth size="lg" disabled={isSubmitting} trailingIcon={<ArrowLeft className="h-4 w-4" strokeWidth={1.6} />}>
+                {isSubmitting ? 'جارٍ التحقق والدخول...' : 'دخول إلى المنصة'}
               </MasarButton>
-            </form>
-          </div>
-        </MasarCard>
+            </MasarForm>
 
-        <MasarCard chamfer="lg" className="lg:col-span-6">
-          <div className="space-y-5">
-            <div className="border-b border-divider pb-4">
-              <h2 className="font-headline text-title-lg text-on-canvas">الدخول التجريبي الفوري حسب الدور</h2>
-              <p className="mt-1 text-body-sm text-on-surface-muted">اختر دوراً للانتقال المباشر وتجربة مسارات العمل الأكاديمية</p>
-            </div>
-            <div className="space-y-2.5">
-              {INTERNAL_ROLES.map(({ role, label, subtitle, route, icon: Icon }) => (
-                <MasarButton key={role} variant="secondary" fullWidth onClick={() => launchRole(role, route)} className="text-start">
-                  <span className="flex w-full items-center justify-between gap-3 py-1">
-                    <span className="flex items-center gap-2.5 text-start">
-                      <Icon className="h-4 w-4 shrink-0 text-primary" strokeWidth={1.6} />
-                      <span>
-                        <span className="block text-label-lg font-semibold text-on-surface">{label}</span>
-                        <span className="block text-label-sm text-on-surface-muted">{subtitle}</span>
-                      </span>
-                    </span>
-                    <ArrowLeft className="h-4 w-4 shrink-0 text-on-surface-muted" strokeWidth={1.6} />
-                  </span>
-                </MasarButton>
-              ))}
-            </div>
-            <div className="space-y-2.5 border-t border-divider pt-4">
-              <p className="text-label-md font-semibold text-on-surface-muted">البوابات الخارجية (بدون تسجيل دخول)</p>
-              {EXTERNAL_PORTALS.map(({ role, label, subtitle, route, icon: Icon }) => (
-                <MasarButton key={role} variant="ghost" fullWidth onClick={() => launchRole(role, route)} className="border border-border text-start">
-                  <span className="flex w-full items-center justify-between gap-3 py-1">
-                    <span className="flex items-center gap-2.5 text-start">
-                      <Icon className="h-4 w-4 shrink-0 text-primary" strokeWidth={1.6} />
-                      <span>
-                        <span className="block text-label-md font-semibold text-on-surface">{label}</span>
-                        <span className="block text-label-sm text-on-surface-muted">{subtitle}</span>
-                      </span>
-                    </span>
-                    <ArrowLeft className="h-4 w-4 shrink-0 text-on-surface-muted" strokeWidth={1.6} />
-                  </span>
-                </MasarButton>
-              ))}
-            </div>
+            <section className="space-y-3 border-t border-divider pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-label-md font-semibold text-on-surface-muted">حسابات العرض السريع للجنة المناقشة</h2>
+                <span className="text-label-sm text-on-surface-muted">دخول مباشر بضغطة واحدة</span>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {QUICK_COMMITTEE_ACCOUNTS.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <MasarButton
+                      key={item.role}
+                      variant="secondary"
+                      size="sm"
+                      fullWidth
+                      disabled={busyRole !== null}
+                      onClick={() => void launchQuickAccount(item)}
+                      leadingIcon={<Icon className="h-4 w-4 text-primary" strokeWidth={1.6} />}
+                      className="justify-start"
+                    >
+                      {busyRole === item.role ? 'جارٍ الدخول...' : item.label}
+                    </MasarButton>
+                  );
+                })}
+              </div>
+            </section>
           </div>
         </MasarCard>
       </div>

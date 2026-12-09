@@ -1,22 +1,36 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
 import { ArrowRight, CheckCircle2, Mail } from 'lucide-react';
-import { MasarBadge, MasarButton, MasarCard, MasarInput } from '@/components/masar';
+import { MasarBadge, MasarButton, MasarCard, MasarForm, MasarInput, MasarNotice } from '@/components/masar';
+import { resetPasswordInputSchema, type ResetPasswordInput } from '@/domain/validation';
+import { applyApiErrorsToForm } from '@/lib/apiErrors';
+import { masarAuthApi } from '@/repositories';
 
 export function ResetPasswordPage() {
-  const [email, setEmail] = useState('');
-  const [error, setError] = useState<string | null>(null);
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
+  const [globalError, setGlobalError] = useState<string | null>(null);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const cleaned = email.trim().toLowerCase();
-    if (!cleaned || !cleaned.includes('@') || !cleaned.includes('.')) {
-      setError('يرجى إدخال بريد إلكتروني جامعي صالح (مثال: name@zu.edu.ly).');
-      return;
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<ResetPasswordInput>({
+    resolver: zodResolver(resetPasswordInputSchema),
+    defaultValues: { email: '' },
+  });
+
+  const onValidSubmit = async (values: ResetPasswordInput) => {
+    setGlobalError(null);
+    try {
+      const res = await masarAuthApi.requestPasswordReset(values.email);
+      setSubmittedEmail(res.email);
+    } catch (err) {
+      applyApiErrorsToForm(err, setError, setGlobalError);
     }
-    setError(null);
-    setSubmittedEmail(cleaned);
   };
 
   return (
@@ -35,24 +49,23 @@ export function ResetPasswordPage() {
 
             {submittedEmail ? (
               <div className="space-y-4">
-                <div className="flex items-start gap-3 border border-status-available/40 bg-surface-subtle p-4 masar-chamfer-sm">
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-status-available" strokeWidth={1.6} />
-                  <div className="space-y-1">
-                    <p className="text-title-sm text-on-surface">تم إرسال رابط استعادة كلمة المرور</p>
+                <MasarNotice tone="available" icon={<CheckCircle2 className="h-5 w-5" strokeWidth={1.6} />}>
+                  <div className="space-y-1 text-on-surface">
+                    <p className="text-title-sm">تم إرسال رابط استعادة كلمة المرور</p>
                     <p className="text-body-sm text-on-surface-muted">
                       تحقق من بريدك الجامعي{' '}
                       <span className="font-mono text-mono-sm text-on-surface">{submittedEmail}</span>{' '}
                       واتبع التعليمات خلال 30 دقيقة.
                     </p>
                   </div>
-                </div>
+                </MasarNotice>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <MasarButton
                     variant="secondary"
                     fullWidth
                     onClick={() => {
                       setSubmittedEmail(null);
-                      setEmail('');
+                      reset({ email: '' });
                     }}
                   >
                     استخدام بريد آخر
@@ -65,23 +78,24 @@ export function ResetPasswordPage() {
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <MasarForm onSubmit={handleSubmit(onValidSubmit)} allowEnterSubmit errorCount={Object.keys(errors).length} className="space-y-4">
                 <p className="text-body-sm text-on-surface-muted">
                   أدخل بريدك الإلكتروني الجامعي المسجل لدى مكتب الدراسات العليا لإرسال رابط تعيين كلمة مرور جديدة.
                 </p>
                 <MasarInput
                   type="email"
                   label="البريد الإلكتروني الجامعي"
+                  required
                   placeholder="name@zu.edu.ly"
                   hint="تُرسل روابط الاستعادة فقط إلى عناوين البريد المؤسسي المعتمدة."
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
                   leadingIcon={<Mail className="h-4 w-4" strokeWidth={1.6} />}
-                  error={error ?? undefined}
+                  error={errors.email?.message}
                   autoComplete="email"
+                  {...register('email')}
                 />
-                <MasarButton type="submit" fullWidth size="lg">
-                  إرسال رابط الاستعادة
+                {globalError && <MasarNotice tone="full-cap">{globalError}</MasarNotice>}
+                <MasarButton type="submit" fullWidth size="lg" disabled={isSubmitting}>
+                  {isSubmitting ? 'جارٍ الإرسال...' : 'إرسال رابط الاستعادة'}
                 </MasarButton>
                 <div className="border-t border-divider pt-4 text-center">
                   <Link to="/login" className="inline-flex items-center gap-1.5 text-label-md font-medium text-primary hover:underline">
@@ -89,7 +103,7 @@ export function ResetPasswordPage() {
                     <span>العودة إلى صفحة تسجيل الدخول</span>
                   </Link>
                 </div>
-              </form>
+              </MasarForm>
             )}
           </div>
         </MasarCard>

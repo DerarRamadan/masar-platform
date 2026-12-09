@@ -1,6 +1,13 @@
 import { Link, useNavigate } from 'react-router';
-import { AlertTriangle, ArrowLeft, BookOpen, CalendarClock, EyeOff, PauseCircle, ScrollText, Users } from 'lucide-react';
-import { MasarBadge, MasarButton, MasarCard, MasarPageHeader, MasarStatCard } from '@/components/masar';
+import { AlertTriangle, ArrowLeft, CalendarClock, ScrollText } from 'lucide-react';
+import {
+  MasarBadge,
+  MasarButton,
+  MasarCard,
+  MasarMetricStrip,
+  MasarPageHeader,
+  type MasarMetricItem,
+} from '@/components/masar';
 import { computeBlindReviewCountdown, getFacultyTotalLoad, NATIONAL_SUPERVISION_CAP } from '@/domain/rules';
 import { useAuditLogs, useBlindReviewsList, useFacultyList, useThesesList } from '@/hooks/queries/useMasarQueries';
 import { formatArabicDate } from '@/lib/utils';
@@ -19,6 +26,13 @@ export function CoordinatorDashboardPage() {
   const frozenTheses = theses.filter((t) => t.form6Freeze.isFrozen);
   const unassignedTheses = activeTheses.filter((t) => !t.supervisorId);
   const recentLogs = auditLogs.slice(0, 5);
+
+  const metrics: MasarMetricItem[] = [
+    { id: 'active', label: 'إجمالي الرسائل النشطة', value: activeTheses.length, hint: `من ${theses.length} رسالة`, tone: 'primary' },
+    { id: 'cap', label: 'مشرفون عند السقف 7/7', value: fullCapFaculty.length, hint: `من ${faculty.length} عضو`, tone: 'full-cap' },
+    { id: 'reviews', label: 'تحكيم نموذج 23 الجاري', value: pendingReviews.length, hint: overdueReviews.length > 0 ? `${overdueReviews.length} متأخرة` : 'ضمن المهلة', tone: 'near-cap' },
+    { id: 'frozen', label: 'رسائل مجمدة (نموذج 6)', value: frozenTheses.length, hint: 'العداد متوقف', tone: 'default' },
+  ];
 
   const alerts = [
     {
@@ -63,12 +77,7 @@ export function CoordinatorDashboardPage() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <MasarStatCard label="إجمالي الرسائل النشطة" value={activeTheses.length} hint={`من أصل ${theses.length} رسالة مسجلة`} tone="primary" icon={<BookOpen className="h-4 w-4" strokeWidth={1.6} />} />
-        <MasarStatCard label="مشرفون عند السقف 7/7" value={fullCapFaculty.length} hint={`من أصل ${faculty.length} عضو هيئة تدريس`} tone="full-cap" icon={<Users className="h-4 w-4" strokeWidth={1.6} />} />
-        <MasarStatCard label="تقييمات نموذج 23 الجارية" value={pendingReviews.length} hint={overdueReviews.length > 0 ? `${overdueReviews.length} تجاوزت مهلة 30 يوماً` : 'ضمن المهلة النظامية'} tone="near-cap" icon={<EyeOff className="h-4 w-4" strokeWidth={1.6} />} />
-        <MasarStatCard label="رسائل مجمدة بنموذج 6" value={frozenTheses.length} hint="عداد التأخير متوقف تلقائياً" tone="default" icon={<PauseCircle className="h-4 w-4" strokeWidth={1.6} />} />
-      </div>
+      <MasarMetricStrip items={metrics} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <MasarCard chamfer="md" className="lg:col-span-7">
@@ -84,7 +93,7 @@ export function CoordinatorDashboardPage() {
               <li key={item.id} className="py-3 first:pt-0 last:pb-0">
                 <Link to={item.to} className="group flex items-center justify-between gap-3">
                   <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2.5">
                       <MasarBadge tone={item.tone}>{item.badge}</MasarBadge>
                       <p className="text-body-md font-semibold text-on-surface group-hover:text-primary">{item.title}</p>
                     </div>
@@ -103,7 +112,7 @@ export function CoordinatorDashboardPage() {
               <ScrollText className="h-4 w-4 text-primary" strokeWidth={1.6} />
               <h2 className="text-title-md text-on-surface">آخر إجراءات سجل التدقيق</h2>
             </div>
-            <Link to="/admin/audit" className="text-label-md font-medium text-primary hover:underline">
+            <Link to="/admin/reports-audit" className="text-label-md font-medium text-primary hover:underline">
               عرض الكل
             </Link>
           </div>

@@ -73,6 +73,8 @@ export const FacultyMemberSchema = z.object({
   externalUniversities: z.array(z.string()),
   isCoordinator: z.boolean(),
   isAvailableForNew: z.boolean(),
+  isAvailableForSupervision: z.boolean().optional(),
+  isActive: z.boolean().optional(),
   bio: z.string().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -88,6 +90,7 @@ export const StudentSchema = z.object({
   track: z.string().min(1),
   enrollmentSemester: z.string().min(1),
   gpa: z.number().min(0).max(4),
+  isActive: z.boolean().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -136,8 +139,30 @@ export const RevisionChecklistItemSchema = z.object({
   id: z.string().min(1),
   label: z.string().min(1),
   done: z.boolean(),
+  itemKey: z.string().optional(),
+  completedAt: z.string().nullable().optional(),
+  autoUpdated: z.boolean().optional(),
 });
 export type RevisionChecklistItem = z.infer<typeof RevisionChecklistItemSchema>;
+
+export const BlindReviewAttachmentSchema = z.object({
+  fileName: z.string().min(1),
+  fileSizeBytes: z.number().int().nonnegative(),
+  mimeType: z.string().min(1),
+});
+export type BlindReviewAttachment = z.infer<typeof BlindReviewAttachmentSchema>;
+
+export const ThesisBlindReviewSummarySchema = z.object({
+  blindCode: z.string().min(1),
+  anonymousAlias: z.string().min(1),
+  status: z.enum(['pending', 'submitted', 'overdue']),
+  dueAt: z.string(),
+  submittedAt: z.string().nullable(),
+  recommendation: BlindReviewRecommendationSchema.nullable(),
+  comments: z.string().nullable(),
+  reportAttachment: BlindReviewAttachmentSchema.nullable().optional(),
+});
+export type ThesisBlindReviewSummary = z.infer<typeof ThesisBlindReviewSummarySchema>;
 
 export const ThesisSchema = z.object({
   id: z.string().min(1),
@@ -148,20 +173,51 @@ export const ThesisSchema = z.object({
   studentId: z.string().min(1),
   supervisorId: z.string().nullable(),
   coSupervisorId: z.string().nullable(),
+  preferredSupervisorId: z.string().nullable().optional(),
+  rankedSupervisorIds: z.array(z.string()).optional(),
   stage: ThesisStageSchema,
+  status: z.enum(['active', 'frozen', 'completed', 'withdrawn']).optional(),
   startedAt: z.string(),
   expectedDays: z.number().int().positive(),
   form6Freeze: Form6FreezeSchema,
   form10History: z.array(Form10EvaluationSchema),
   blindReviewId: z.string().nullable(),
+  blindReview: ThesisBlindReviewSummarySchema.nullable().optional(),
   committeeId: z.string().nullable(),
   defenseSlotId: z.string().nullable(),
   formsCompleted: z.array(z.string()),
   revisionChecklist: z.array(RevisionChecklistItemSchema),
+  facultyRole: z.enum(['supervisor', 'committee_member']).optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
 export type Thesis = z.infer<typeof ThesisSchema>;
+
+export const ThesisVersionSchema = z.object({
+  id: z.string().min(1),
+  thesisId: z.string().min(1),
+  versionNumber: z.number().int().positive(),
+  fileName: z.string().min(1),
+  fileSizeBytes: z.number().int().nonnegative(),
+  fileUrl: z.string().min(1),
+  storageType: z.enum(['upload', 'drive']),
+  uploadedAt: z.string(),
+});
+export type ThesisVersion = z.infer<typeof ThesisVersionSchema>;
+
+export const ThesisCommentSchema = z.object({
+  id: z.string().min(1),
+  thesisId: z.string().min(1),
+  versionId: z.string().min(1),
+  authorId: z.string().min(1),
+  authorName: z.string().optional(),
+  authorRole: z.string().optional(),
+  pageRef: z.string().min(1),
+  body: z.string().min(1),
+  status: z.enum(['open', 'resolved']),
+  createdAt: z.string(),
+});
+export type ThesisComment = z.infer<typeof ThesisCommentSchema>;
 
 export const DefenseCommitteeSchema = z.object({
   id: z.string().min(1),
@@ -202,6 +258,7 @@ export type Form19Availability = z.infer<typeof Form19AvailabilitySchema>;
 
 export const DefenseRoomSchema = z.object({
   id: z.string().min(1),
+  code: z.string().optional(),
   name: z.string().min(1),
   building: z.string().min(1),
   capacity: z.number().int().positive(),
@@ -287,6 +344,44 @@ export const SystemSettingsSchema = z.object({
 });
 export type SystemSettings = z.infer<typeof SystemSettingsSchema>;
 
+export const FontScaleSchema = z.enum(['100', '112.5', '125']);
+export type FontScale = z.infer<typeof FontScaleSchema>;
+
+export const UserPreferencesSchema = z.object({
+  userId: z.string().min(1),
+  fontScale: FontScaleSchema.default('100'),
+  emailAlerts: z.boolean().default(true),
+  whatsappAlerts: z.boolean().default(true),
+  deadlineReminders: z.boolean().default(true),
+  updatedAt: z.string(),
+});
+export type UserPreferences = z.infer<typeof UserPreferencesSchema>;
+
+export const PersonalDocumentSchema = z.object({
+  id: z.string().min(1),
+  userId: z.string().min(1),
+  title: z.string().min(1),
+  category: z.string().min(1),
+  fileName: z.string().min(1),
+  sizeLabel: z.string().min(1),
+  formCode: z.string().optional(),
+  uploadedAt: z.string(),
+});
+export type PersonalDocument = z.infer<typeof PersonalDocumentSchema>;
+
+export const MasarNotificationSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  body: z.string().min(1),
+  category: z.enum(['blind_review', 'proposal', 'form10', 'schedule']),
+  severity: z.enum(['info', 'warning', 'urgent']),
+  href: z.string().min(1),
+  createdAt: z.string(),
+  read: z.boolean(),
+  targetRoles: z.array(DemoRoleSchema),
+});
+export type MasarNotification = z.infer<typeof MasarNotificationSchema>;
+
 export const MasarDatabaseStateSchema = z.object({
   settings: SystemSettingsSchema,
   version: z.literal('1.0.0'),
@@ -302,13 +397,16 @@ export const MasarDatabaseStateSchema = z.object({
   matchRecommendations: z.array(MatchRecommendationSchema),
   asyncJobs: z.array(AsyncJobSchema),
   auditLogs: z.array(AuditLogEntrySchema),
+  userPreferences: z.record(UserPreferencesSchema).default({}),
+  userDocuments: z.array(PersonalDocumentSchema).default([]),
+  notifications: z.array(MasarNotificationSchema).default([]),
 });
 export type MasarDatabaseState = z.infer<typeof MasarDatabaseStateSchema>;
 
 export const THESIS_STAGE_LABELS: Record<ThesisStage, string> = {
   proposal_form3: 'اعتماد خطة البحث (نموذج 13) وتجديد القيد (نموذج 3)',
   supervisor_assignment_form13: 'تسمية المشرف الأول والثاني (نموذج 13)',
-  progress_form10: 'المتابعة الشهرية (نموذج 10)',
+  progress_form10: 'المتابعة الدورية (نموذج 10)',
   blind_review_form23: 'التحكيم السري (نموذج 23)',
   defense_scheduled_form17: 'تشكيل اللجنة والمناقشة (نموذج 17)',
   completed_form25: 'إجازة الرسالة والإنهاء (نموذج 25)',

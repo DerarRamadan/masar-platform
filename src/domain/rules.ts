@@ -117,6 +117,7 @@ export interface AnonymizedBlindReviewDTO {
   status: Form23BlindReview['status'];
   recommendation: Form23BlindReview['recommendation'];
   comments: string | null;
+  reportAttachment?: { fileName: string; fileSizeBytes: number; mimeType: string } | null;
   submittedAt: string | null;
 }
 
@@ -167,7 +168,7 @@ export function buildFourStageThesisSteps(thesis: Thesis): FourStageStep[] {
   const isCompletedAll = thesis.stage === 'completed_form25';
   const defs = [
     { key: 'foundation', label: '1. التأسيس والتكليف', formCode: 'نموذج 13 / 3' },
-    { key: 'progress', label: '2. المتابعة الفصلية', formCode: 'نموذج 10' },
+    { key: 'progress', label: '2. المتابعة الفصلية (نموذج 10)', formCode: 'نموذج 10' },
     { key: 'review', label: '3. التحكيم والجدولة', formCode: 'نموذج 23 / 19' },
     { key: 'defense', label: '4. المناقشة والإغلاق', formCode: 'نموذج 17 / 25' },
   ];

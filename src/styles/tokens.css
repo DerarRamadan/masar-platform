@@ -15,15 +15,16 @@
   --masar-surface-subtle: #F8FAFC;
   --masar-surface-hover: #F3F5F8;
 
-  /* Inputs (Pure Crisp White) */
+  /* Inputs (Pure Crisp White inside 1px Chamfered Frame) */
   --masar-input-bg: #FFFFFF;
   --masar-input-bg-focus: #FFFFFF;
-  --masar-input-border: #CBD5E1;
+  --masar-input-border: #D4D8DF;
+  --masar-chamfer-border: #D4D8DF;
 
   /* Typography & Borders */
   --masar-on-surface-muted: #54647B;
   --masar-placeholder: #64748B;
-  --masar-border: #DDE2EA;
+  --masar-border: #D4D8DF;
   --masar-divider: #E2E8F0;
   --masar-gold-accent: #C5BA73;
 
@@ -32,8 +33,8 @@
   --masar-status-near-cap: #B45309;
   --masar-status-full-cap: #991B1B;
   --masar-status-full-cap-bg: #FEF2F2;
-  --masar-whatsapp: #15803D;
-  --masar-whatsapp-hover: #166534;
+  --masar-whatsapp: #0C8B51;
+  --masar-whatsapp-hover: #097343;
 
   /* Motion */
   --masar-ease-state: 120ms ease-out;
@@ -45,6 +46,56 @@
   --masar-sheet-shadow: 0 -10px 30px -6px rgba(15, 23, 42, 0.10);
   --masar-focus-halo: 0 0 0 3px rgba(0, 59, 142, 0.15);
   --masar-error-halo: 0 0 0 3px rgba(185, 28, 28, 0.14);
+}
+
+/* Signature Double-Wrapper Chamfered Geometry (16px lg, 12px md, 8px sm + 3px micro-radius) */
+.masar-chamfer-lg {
+  clip-path: polygon(
+    16px 0%,
+    100% 0%,
+    100% calc(100% - 16px),
+    calc(100% - 16px) 100%,
+    0% 100%,
+    0% 16px
+  );
+  border-start-start-radius: 3px;
+  border-end-end-radius: 3px;
+}
+
+.masar-chamfer-md {
+  clip-path: polygon(
+    12px 0%,
+    100% 0%,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    0% 100%,
+    0% 12px
+  );
+  border-start-start-radius: 3px;
+  border-end-end-radius: 3px;
+}
+
+.masar-chamfer-sm {
+  clip-path: polygon(
+    8px 0%,
+    100% 0%,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    0% 100%,
+    0% 8px
+  );
+  border-start-start-radius: 3px;
+  border-end-end-radius: 3px;
+}
+
+.masar-chamfer-top-lg {
+  clip-path: polygon(16px 0%, 100% 0%, 100% 100%, 0% 100%, 0% 16px);
+  border-start-start-radius: 3px;
+}
+
+.masar-chamfer-top-md {
+  clip-path: polygon(12px 0%, 100% 0%, 100% 100%, 0% 100%, 0% 12px);
+  border-start-start-radius: 3px;
 }
 
 /* Strict Print / PDF Export Rules (Forms 3, 12, 13, 17, 21, 25) */
@@ -63,23 +114,25 @@
   aside,
   nav,
   header.md\:hidden,
+  [data-top-utility-bar],
   [data-mobile-nav],
   [data-role-switcher],
-  .no-print {
+  .no-print,
+  .print\:hidden {
     display: none !important;
   }
 
-  main {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-  }
-
+  main,
   main > div {
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
+  }
+
+  .masar-chamfer-lg,
+  .masar-chamfer-md,
+  .masar-chamfer-sm {
+    clip-path: none !important;
   }
 }

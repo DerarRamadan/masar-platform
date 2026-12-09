@@ -8,9 +8,12 @@ import type {
   Form19Availability,
   Form23BlindReview,
   MasarDatabaseState,
+  MasarNotification,
   MatchRecommendation,
+  PersonalDocument,
   Student,
   Thesis,
+  UserPreferences,
 } from '@/domain/schemas';
 
 const SEED_CREATED = '2026-09-01T08:00:00.000Z';
@@ -573,9 +576,9 @@ const committees: DefenseCommittee[] = [
     externalExaminerName: 'أ.د. عبدالناصر مفتاح الدوكالي',
     externalExaminerUniversity: 'جامعة طرابلس',
     externalExaminerToken: 'exam-tok-2026-01',
-    externalExaminerStatus: 'confirmed',
-    externalExaminerPreferredDate: '2026-12-14',
-    externalExaminerNotes: 'أؤكد الحضور حضورياً في قاعة المناقشات الكبرى بكلية تقنية المعلومات.',
+    externalExaminerStatus: 'pending',
+    externalExaminerPreferredDate: null,
+    externalExaminerNotes: null,
     form17Status: 'approved',
     approvedAt: '2026-11-20T10:00:00.000Z',
     createdAt: '2026-11-18T10:00:00.000Z',
@@ -1358,7 +1361,7 @@ const auditLogs: AuditLogEntry[] = [
     action: 'SUBMIT_FORM10_EVALUATION',
     entityType: 'thesis',
     entityId: 'th-01',
-    details: 'إيداع تقرير المتابعة الشهرية (نموذج 10) لشهر نوفمبر 2026 بتقدير: تقدم ممتاز.',
+    details: 'إيداع تقرير المتابعة الدورية (نموذج 10) للفصل الدراسي خريف 2026 بتقدير: تقدم ممتاز.',
     timestamp: '2026-11-25T11:30:00.000Z',
     createdAt: '2026-11-25T11:30:00.000Z',
     updatedAt: '2026-11-25T11:30:00.000Z',
@@ -1401,6 +1404,131 @@ const auditLogs: AuditLogEntry[] = [
   },
 ];
 
+const userDocuments: PersonalDocument[] = [
+  {
+    id: 'doc-01',
+    userId: 'fac-01',
+    title: 'توصيف مقرر هندسة المتطلبات المتقدمة',
+    category: 'مستند أكاديمي',
+    fileName: 'se-requirements-syllabus-2026.pdf',
+    sizeLabel: '420 KB',
+    uploadedAt: '2026-10-12T09:00:00.000Z',
+  },
+  {
+    id: 'doc-02',
+    userId: 'fac-01',
+    title: 'محضر اعتماد توزيع الإشراف — خريف 2026',
+    category: 'محضر قسم',
+    fileName: 'zu-se-supervision-minutes.pdf',
+    sizeLabel: '615 KB',
+    formCode: 'نموذج 13',
+    uploadedAt: '2026-11-04T11:30:00.000Z',
+  },
+  {
+    id: 'doc-03',
+    userId: 'fac-05',
+    title: 'سيرة علمية محدّثة — النظم الموزعة والحوسبة السحابية',
+    category: 'ملف عضو هيئة التدريس',
+    fileName: 'salah-rayhan-cv-2026.pdf',
+    sizeLabel: '380 KB',
+    uploadedAt: '2026-10-18T10:15:00.000Z',
+  },
+  {
+    id: 'doc-04',
+    userId: 'stu-01',
+    title: 'مقترح خطة البحث المعتمد (نموذج 13)',
+    category: 'خطة بحث',
+    fileName: 'ahmad-shaibani-proposal-f13.pdf',
+    sizeLabel: '1.1 MB',
+    formCode: 'نموذج 13',
+    uploadedAt: '2026-10-02T14:20:00.000Z',
+  },
+  {
+    id: 'doc-05',
+    userId: 'stu-01',
+    title: 'استمارة تجديد قيد مرحلة الرسالة (نموذج 3)',
+    category: 'إجراءات القيد',
+    fileName: 'zu-form3-fall-2026.pdf',
+    sizeLabel: '245 KB',
+    formCode: 'نموذج 3',
+    uploadedAt: '2026-11-10T08:45:00.000Z',
+  },
+];
+
+const notifications: MasarNotification[] = [
+  {
+    id: 'not-01',
+    title: 'تنبيه مهلة التحكيم السري (نموذج 23)',
+    body: 'تجاوز التحكيم المجهول ZU-BLIND-2026-039 مهلة 30 يوماً — يرجى المتابعة مع المقيم.',
+    category: 'blind_review',
+    severity: 'urgent',
+    href: '/supervision/theses/th-09',
+    createdAt: '2026-12-04T08:30:00.000Z',
+    read: false,
+    targetRoles: ['coordinator'],
+  },
+  {
+    id: 'not-02',
+    title: 'مقترح رسالة جديد بانتظار مطابقة المشرف',
+    body: 'أودع الطالب حمزة الصادق الككلي مقترحاً جديداً (MS-SE-2026-008) جاهزاً لمختبر المطابقة.',
+    category: 'proposal',
+    severity: 'info',
+    href: '/supervision/smart-matching',
+    createdAt: '2026-12-03T13:15:00.000Z',
+    read: false,
+    targetRoles: ['coordinator', 'faculty'],
+  },
+  {
+    id: 'not-03',
+    title: 'تذكير تقييم المتابعة الفصلية (نموذج 10)',
+    body: 'يرجى اعتماد تقرير التقدم لشهر ديسمبر للطلبة المسجلين تحت إشرافك قبل نهاية الأسبوع.',
+    category: 'form10',
+    severity: 'warning',
+    href: '/dashboard/faculty',
+    createdAt: '2026-12-02T10:00:00.000Z',
+    read: false,
+    targetRoles: ['coordinator', 'faculty', 'student'],
+  },
+  {
+    id: 'not-04',
+    title: 'لجنة مناقشة معتمدة وجاهزة للجدولة الآلية',
+    body: 'اكتمل اعتماد نموذج 17 للرسالة MS-SE-2024-016 ويمكن تشغيل OR-Tools لتثبيت القاعة.',
+    category: 'schedule',
+    severity: 'info',
+    href: '/scheduling/studio',
+    createdAt: '2026-12-01T15:40:00.000Z',
+    read: true,
+    targetRoles: ['coordinator', 'student'],
+  },
+];
+
+const userPreferences: Record<string, UserPreferences> = {
+  'fac-01': {
+    userId: 'fac-01',
+    fontScale: '100',
+    emailAlerts: true,
+    whatsappAlerts: true,
+    deadlineReminders: true,
+    updatedAt: SEED_UPDATED,
+  },
+  'fac-05': {
+    userId: 'fac-05',
+    fontScale: '100',
+    emailAlerts: true,
+    whatsappAlerts: true,
+    deadlineReminders: true,
+    updatedAt: SEED_UPDATED,
+  },
+  'stu-01': {
+    userId: 'stu-01',
+    fontScale: '100',
+    emailAlerts: true,
+    whatsappAlerts: true,
+    deadlineReminders: true,
+    updatedAt: SEED_UPDATED,
+  },
+};
+
 export function createZawiaSeedState(): MasarDatabaseState {
   return structuredClone({
     version: '1.0.0',
@@ -1426,5 +1554,8 @@ export function createZawiaSeedState(): MasarDatabaseState {
     matchRecommendations,
     asyncJobs: [],
     auditLogs,
+    userPreferences,
+    userDocuments,
+    notifications,
   });
 }

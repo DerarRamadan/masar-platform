@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Activity, PauseCircle, Search, ShieldCheck, Users } from 'lucide-react';
+import { Search } from 'lucide-react';
 import {
   MasarBadge,
   MasarCard,
   MasarDataTable,
   MasarInput,
+  MasarMetricStrip,
   MasarPageHeader,
-  MasarStatCard,
+  type MasarMetricItem,
   type TableColumn,
 } from '@/components/masar';
 import { getFacultyTotalLoad, NATIONAL_SUPERVISION_CAP } from '@/domain/rules';
@@ -38,12 +39,12 @@ const AUDIT_COLUMNS: TableColumn<AuditLogEntry>[] = [
   {
     key: 'entity',
     header: 'الكيان',
-    render: (entry) => <span className="font-mono text-mono-sm text-on-surface tabular-nums">{entry.entityType} · {entry.entityId}</span>,
+    render: (entry) => <span className="whitespace-nowrap font-mono text-mono-sm text-on-surface tabular-nums">{entry.entityType} · {entry.entityId}</span>,
   },
   {
     key: 'details',
     header: 'التفاصيل',
-    render: (entry) => <p className="max-w-md truncate text-body-sm text-on-surface">{entry.details}</p>,
+    render: (entry) => <p className="max-w-xs truncate text-body-sm text-on-surface">{entry.details}</p>,
   },
 ];
 
@@ -63,6 +64,13 @@ export function ReportsAuditLogPage() {
   const compliantReviews = blindReviews.filter((r) => r.status !== 'overdue').length;
   const compliancePct = blindReviews.length > 0 ? Math.round((compliantReviews / blindReviews.length) * 100) : 100;
 
+  const metrics: MasarMetricItem[] = [
+    { id: 'util', label: 'استغلال السقف الإشرافي', value: `${utilizationPct}%`, hint: `${totalLoad}/${maxCapacity} مقعد`, tone: utilizationPct >= 85 ? 'near-cap' : 'primary' },
+    { id: 'frozen', label: 'حالات تجميد نموذج 6', value: frozenCount, hint: `من ${theses.length} رسالة`, tone: frozenCount > 0 ? 'near-cap' : 'available' },
+    { id: 'comp', label: 'امتثال مهلة نموذج 23', value: `${compliancePct}%`, hint: `${compliantReviews}/${blindReviews.length} ضمن 30 يوماً`, tone: compliancePct >= 80 ? 'available' : 'full-cap' },
+    { id: 'logs', label: 'سجلات التدقيق الموثقة', value: auditLogs.length, hint: 'غير قابل للتعديل', tone: 'default' },
+  ];
+
   const filteredLogs = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return auditLogs;
@@ -77,45 +85,16 @@ export function ReportsAuditLogPage() {
   const paginatedLogs = filteredLogs.slice((page - 1) * pageSize, page * pageSize);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <MasarPageHeader
         eyebrow="الحوكمة والامتثال الأكاديمي"
         title="التقارير الإحصائية وسجل التدقيق غير القابل للتعديل"
         subtitle="مؤشرات استغلال السقف الإشرافي، تجميد القيد (نموذج 6)، الامتثال لمهلة التحكيم السري (نموذج 23)، وسجل العمليات الزمني."
       />
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MasarStatCard
-          label="استغلال السقف الإشرافي"
-          value={`${utilizationPct}%`}
-          hint={`${totalLoad} من أصل ${maxCapacity} مقعد إشرافي`}
-          tone={utilizationPct >= 85 ? 'near-cap' : 'primary'}
-          icon={<Users className="h-5 w-5" strokeWidth={1.6} />}
-        />
-        <MasarStatCard
-          label="حالات تجميد نموذج 6"
-          value={frozenCount}
-          hint={`من إجمالي ${theses.length} رسالة مسجلة`}
-          tone={frozenCount > 0 ? 'near-cap' : 'available'}
-          icon={<PauseCircle className="h-5 w-5" strokeWidth={1.6} />}
-        />
-        <MasarStatCard
-          label="امتثال مهلة نموذج 23"
-          value={`${compliancePct}%`}
-          hint={`${compliantReviews} من ${blindReviews.length} تحكيم ضمن 30 يوماً`}
-          tone={compliancePct >= 80 ? 'available' : 'full-cap'}
-          icon={<ShieldCheck className="h-5 w-5" strokeWidth={1.6} />}
-        />
-        <MasarStatCard
-          label="سجلات التدقيق الموثقة"
-          value={auditLogs.length}
-          hint="سجل زمني محمي وغير قابل للتعديل"
-          tone="default"
-          icon={<Activity className="h-5 w-5" strokeWidth={1.6} />}
-        />
-      </section>
+      <MasarMetricStrip items={metrics} />
 
-      <MasarCard>
+      <MasarCard chamfer="md">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-md flex-1">
             <MasarInput

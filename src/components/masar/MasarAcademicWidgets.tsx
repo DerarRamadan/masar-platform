@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { cn, getArabicMonogram } from '@/lib/utils';
 import { MasarQuotaBar } from './MasarDataDisplay';
-import { MasarBadge, MasarButton, MasarCard } from './MasarPrimitives';
+import { MasarBadge, MasarButton, MasarCard, MasarInlineTags } from './MasarPrimitives';
 import type {
   AsyncJobState,
   ChecklistItem,
@@ -54,7 +54,7 @@ const FORM10_OPTIONS: ReadonlyArray<{
 ];
 
 /**
- * 6-button quick Form 10 monthly progress evaluator.
+ * 6-button quick Form 10 monthly progress evaluator inside chamfered cards.
  */
 export function MasarForm10Evaluator({
   value,
@@ -67,7 +67,7 @@ export function MasarForm10Evaluator({
     <div className={cn('space-y-2.5', className)}>
       <div className="flex items-center justify-between gap-2">
         <span className="text-title-sm text-on-surface">
-          التقييم الشهري السريع (نموذج 10)
+          التقييم الفصلي (نموذج 10)
         </span>
         {monthLabel && (
           <span className="font-mono text-mono-sm text-on-surface-muted tabular-nums">
@@ -76,7 +76,7 @@ export function MasarForm10Evaluator({
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {FORM10_OPTIONS.map((opt) => {
           const selected = value === opt.value;
           const activeBorder =
@@ -91,9 +91,9 @@ export function MasarForm10Evaluator({
             opt.tone === 'full-cap'
               ? 'bg-status-full-cap-bg text-status-full-cap'
               : opt.tone === 'near-cap'
-                ? 'bg-surface text-status-near-cap'
+                ? 'bg-[#FFFFFF] text-status-near-cap'
                 : opt.tone === 'available'
-                  ? 'bg-surface text-status-available'
+                  ? 'bg-[#FFFFFF] text-status-available'
                   : 'bg-active-bg text-primary';
 
           return (
@@ -101,7 +101,7 @@ export function MasarForm10Evaluator({
               key={opt.value}
               className={cn(
                 'p-px masar-chamfer-sm transition-colors duration-[120ms]',
-                selected ? activeBorder : 'bg-input-border hover:bg-primary/45',
+                selected ? activeBorder : 'bg-[#D4D8DF] hover:bg-primary/50',
                 disabled && 'opacity-55'
               )}
             >
@@ -114,11 +114,11 @@ export function MasarForm10Evaluator({
                   'flex min-h-[44px] w-full items-center justify-between gap-2 px-3 py-2 text-start text-body-sm font-medium masar-chamfer-sm transition-colors duration-[120ms]',
                   selected
                     ? activeBg
-                    : 'bg-surface text-on-surface hover:bg-surface-hover',
+                    : 'bg-[#FFFFFF] text-on-surface hover:bg-surface-hover',
                   disabled && 'cursor-not-allowed'
                 )}
               >
-                <span className="truncate">{opt.label}</span>
+                <span className="leading-snug">{opt.label}</span>
                 <span
                   className={cn(
                     'shrink-0 font-mono text-mono-sm tabular-nums',
@@ -166,17 +166,17 @@ export function MasarBlindCountdown({
     <MasarCard
       chamfer="md"
       borderClassName={
-        isUrgent ? 'bg-status-full-cap/60' : isWarning ? 'bg-status-near-cap/50' : 'bg-border'
+        isUrgent ? 'bg-status-full-cap/60' : isWarning ? 'bg-status-near-cap/50' : 'bg-[#D4D8DF]'
       }
       className={className}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-active-bg text-primary masar-chamfer-sm">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[3px] bg-active-bg text-primary">
             <ShieldCheck className="h-5 w-5" strokeWidth={1.6} />
           </div>
           <div className="space-y-0.5">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
               <span className="text-title-sm text-on-surface">
                 التحكيم السري المجهول (نموذج 23)
               </span>
@@ -193,38 +193,40 @@ export function MasarBlindCountdown({
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 bg-surface-subtle px-3.5 py-2 border border-border masar-chamfer-sm">
-          <Clock
-            className={cn(
-              'h-4 w-4 shrink-0',
-              isUrgent
-                ? 'text-status-full-cap'
-                : isWarning
-                  ? 'text-status-near-cap'
-                  : 'text-primary'
-            )}
-            strokeWidth={1.6}
-          />
-          <div className="text-start">
-            <p className="text-label-sm text-on-surface-muted">المهلة المتبقية</p>
-            <p
+        <div className="shrink-0 bg-[#D4D8DF] p-px masar-chamfer-sm">
+          <div className="flex items-center gap-2 bg-surface-subtle px-3.5 py-2 masar-chamfer-sm">
+            <Clock
               className={cn(
-                'font-mono text-title-md font-semibold tabular-nums',
+                'h-4 w-4 shrink-0',
                 isUrgent
                   ? 'text-status-full-cap'
                   : isWarning
                     ? 'text-status-near-cap'
-                    : 'text-on-surface'
+                    : 'text-primary'
               )}
-            >
-              {clamped} / {totalDays} يوم
-            </p>
+              strokeWidth={1.6}
+            />
+            <div className="text-start">
+              <p className="text-label-sm text-on-surface-muted">المهلة المتبقية</p>
+              <p
+                className={cn(
+                  'font-mono text-title-md font-semibold tabular-nums',
+                  isUrgent
+                    ? 'text-status-full-cap'
+                    : isWarning
+                      ? 'text-status-near-cap'
+                      : 'text-on-surface'
+                )}
+              >
+                {clamped} / {totalDays} يوم
+              </p>
+            </div>
           </div>
         </div>
       </div>
 
       <div className="mt-3 space-y-1">
-        <div className="h-2 w-full overflow-hidden bg-surface-subtle masar-chamfer-xs">
+        <div className="h-2 w-full overflow-hidden rounded-[3px] bg-surface-subtle">
           <div
             className={cn(
               'h-full transition-all duration-[200ms]',
@@ -276,13 +278,13 @@ export function MasarExplainableMatchCard({
   return (
     <MasarCard
       chamfer="md"
-      borderClassName={assigned ? 'bg-primary' : 'bg-border'}
+      borderClassName={assigned ? 'bg-primary' : 'bg-[#D4D8DF]'}
       className={className}
     >
       <div className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-primary/10 font-headline text-base font-bold text-primary masar-chamfer-sm">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[3px] bg-primary/10 font-title text-base font-bold text-primary">
               {getArabicMonogram(candidate.facultyName)}
             </span>
             <div className="min-w-0">
@@ -296,7 +298,7 @@ export function MasarExplainableMatchCard({
           </div>
 
           <div className="flex shrink-0 flex-col items-end gap-1">
-            <span className="inline-flex items-center gap-1 bg-active-bg px-2.5 py-0.5 font-mono text-mono-md font-semibold text-primary tabular-nums masar-chamfer-xs">
+            <span className="inline-flex items-center gap-1 rounded-[3px] bg-active-bg px-2 py-0.5 font-mono text-mono-md font-semibold text-primary tabular-nums">
               <Sparkles className="h-3.5 w-3.5" strokeWidth={1.6} />
               <span>{scorePct}%</span>
             </span>
@@ -311,20 +313,11 @@ export function MasarExplainableMatchCard({
         )}
 
         {candidate.sharedKeywords.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {candidate.sharedKeywords.map((kw) => (
-              <span
-                key={kw}
-                className="border border-border bg-surface-subtle px-2 py-0.5 text-label-sm text-on-surface masar-chamfer-xs"
-              >
-                {kw}
-              </span>
-            ))}
-          </div>
+          <MasarInlineTags items={candidate.sharedKeywords} />
         )}
 
-        <div className="border-t border-divider pt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="sm:max-w-[200px] w-full">
+        <div className="flex flex-col gap-3 border-t border-divider pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="w-full sm:max-w-[200px]">
             <MasarQuotaBar
               localCount={candidate.localActiveCount}
               externalCount={candidate.externalActiveCount}
@@ -403,11 +396,11 @@ export function MasarAsyncJobBanner({
         className
       )}
     >
-      <div className="flex flex-col gap-2.5 bg-surface px-4 py-3 masar-chamfer-md sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2.5 bg-[#FFFFFF] px-4 py-3 masar-chamfer-md sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <span
             className={cn(
-              'flex h-9 w-9 shrink-0 items-center justify-center masar-chamfer-sm',
+              'flex h-9 w-9 shrink-0 items-center justify-center rounded-[3px]',
               isActive && 'bg-active-bg text-primary masar-polling-pulse',
               isCompleted && 'bg-surface-subtle text-status-available',
               isFailed && 'bg-status-full-cap-bg text-status-full-cap'
@@ -437,10 +430,10 @@ export function MasarAsyncJobBanner({
           </div>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex shrink-0 items-center gap-3">
           {typeof job.progressPercent === 'number' && (
             <div className="flex items-center gap-2">
-              <div className="h-2 w-24 overflow-hidden bg-surface-subtle masar-chamfer-xs">
+              <div className="h-2 w-24 overflow-hidden rounded-[3px] bg-surface-subtle">
                 <div
                   className={cn(
                     'h-full transition-all duration-[200ms]',
@@ -477,7 +470,7 @@ export interface MasarThesisStepperProps {
 }
 
 /**
- * 4-stage locked academic progression bar with Form 6 freeze indicator (Mobile 390px optimized).
+ * 4-stage locked academic progression bar in one horizontal row with Form 6 freeze indicator.
  */
 export function MasarThesisStepper({
   stages,
@@ -488,14 +481,16 @@ export function MasarThesisStepper({
   return (
     <MasarCard chamfer="md" className={className}>
       {isFrozen && (
-        <div className="mb-4 flex items-center gap-2 border border-input-border bg-surface-subtle px-3 py-2 text-body-sm text-on-surface masar-chamfer-sm">
-          <PauseCircle className="h-4 w-4 shrink-0 text-status-near-cap" strokeWidth={1.6} />
-          <span className="font-medium">
-            إيقاف قيد — عداد التأخير مجمّد (نموذج 6)
-          </span>
-          {freezeNote && (
-            <span className="text-on-surface-muted">({freezeNote})</span>
-          )}
+        <div className="mb-4 bg-status-near-cap/40 p-px masar-chamfer-sm">
+          <div className="flex items-center gap-2 bg-surface-subtle px-3 py-2 text-body-sm text-on-surface masar-chamfer-sm">
+            <PauseCircle className="h-4 w-4 shrink-0 text-status-near-cap" strokeWidth={1.6} />
+            <span className="font-medium">
+              إيقاف قيد — عداد التأخير مجمّد (نموذج 6)
+            </span>
+            {freezeNote && (
+              <span className="text-on-surface-muted">({freezeNote})</span>
+            )}
+          </div>
         </div>
       )}
 
@@ -509,49 +504,59 @@ export function MasarThesisStepper({
             <li
               key={stage.key}
               className={cn(
-                'flex flex-col gap-1.5 border p-3 masar-chamfer-sm transition-colors duration-[120ms]',
-                isCurrent && 'border-primary bg-active-bg',
-                isCompleted && 'border-status-available/35 bg-surface',
-                isStageFrozen && 'border-status-near-cap/45 bg-surface-subtle',
-                stage.status === 'upcoming' && 'border-divider bg-surface-subtle/50'
+                'p-px masar-chamfer-sm transition-colors duration-[120ms]',
+                isCurrent && 'bg-primary',
+                isCompleted && 'bg-status-available/45',
+                isStageFrozen && 'bg-status-near-cap/55',
+                stage.status === 'upcoming' && 'bg-[#D4D8DF]'
               )}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  className={cn(
-                    'flex h-6 w-6 items-center justify-center font-mono text-mono-sm font-semibold tabular-nums masar-chamfer-xs',
-                    isCompleted && 'bg-status-available text-on-primary',
-                    isCurrent && 'bg-primary text-on-primary',
-                    isStageFrozen && 'bg-status-near-cap text-on-primary',
-                    stage.status === 'upcoming' &&
-                      'bg-surface text-on-surface-muted border border-border'
-                  )}
-                >
-                  {isCompleted ? (
-                    <Check className="h-3.5 w-3.5" strokeWidth={2} />
-                  ) : (
-                    idx + 1
-                  )}
-                </span>
-                {stage.formCode && (
-                  <span className="font-mono text-label-sm text-on-surface-muted">
-                    {stage.formCode}
-                  </span>
-                )}
-              </div>
-              <p
+              <div
                 className={cn(
-                  'text-label-md font-semibold',
-                  isCurrent ? 'text-primary' : 'text-on-surface'
+                  'flex h-full flex-col gap-1.5 p-3 masar-chamfer-sm',
+                  isCurrent && 'bg-active-bg',
+                  isCompleted && 'bg-[#FFFFFF]',
+                  isStageFrozen && 'bg-surface-subtle',
+                  stage.status === 'upcoming' && 'bg-surface-subtle/60'
                 )}
               >
-                {stage.label}
-              </p>
-              {stage.dateLabel && (
-                <p className="font-mono text-label-sm text-on-surface-muted tabular-nums">
-                  {stage.dateLabel}
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={cn(
+                      'flex h-6 w-6 items-center justify-center rounded-[3px] font-mono text-mono-sm font-semibold tabular-nums',
+                      isCompleted && 'bg-status-available text-on-primary',
+                      isCurrent && 'bg-primary text-on-primary',
+                      isStageFrozen && 'bg-status-near-cap text-on-primary',
+                      stage.status === 'upcoming' &&
+                        'border border-border bg-[#FFFFFF] text-on-surface-muted'
+                    )}
+                  >
+                    {isCompleted ? (
+                      <Check className="h-3.5 w-3.5" strokeWidth={2} />
+                    ) : (
+                      idx + 1
+                    )}
+                  </span>
+                  {stage.formCode && (
+                    <span className="font-mono text-label-sm text-on-surface-muted">
+                      {stage.formCode}
+                    </span>
+                  )}
+                </div>
+                <p
+                  className={cn(
+                    'text-label-md font-semibold',
+                    isCurrent ? 'text-primary' : 'text-on-surface'
+                  )}
+                >
+                  {stage.label}
                 </p>
-              )}
+                {stage.dateLabel && (
+                  <p className="font-mono text-label-sm text-on-surface-muted tabular-nums">
+                    {stage.dateLabel}
+                  </p>
+                )}
+              </div>
             </li>
           );
         })}
@@ -601,7 +606,7 @@ export function MasarChecklist({
                 checked={item.checked}
                 disabled={disabled}
                 onCheckedChange={() => onToggle(item.id)}
-                className="mt-0.5 inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center border border-input-border bg-surface text-on-primary masar-chamfer-xs data-[state=checked]:border-primary data-[state=checked]:bg-primary"
+                className="mt-0.5 inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[3px] border border-input-border bg-[#FFFFFF] text-on-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary"
               >
                 <Checkbox.Indicator>
                   <Check className="h-3 w-3" strokeWidth={2.2} />
@@ -619,6 +624,11 @@ export function MasarChecklist({
                   {item.label}
                   {item.required && !item.checked && (
                     <span className="ms-1 text-status-full-cap">*</span>
+                  )}
+                  {item.autoUpdated && (
+                    <span className="ms-2 inline-flex items-center rounded-[3px] bg-status-available-bg px-1.5 py-0.5 text-[11px] font-medium text-status-available no-underline">
+                      مُحدّث تلقائيًا
+                    </span>
                   )}
                 </p>
                 {item.description && (

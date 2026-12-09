@@ -1,44 +1,60 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Controller, useForm } from 'react-hook-form';
 import { Link, useParams } from 'react-router';
 import { ArrowRight, BookOpen, Building2, Mail, MessageCircle, Phone, Save } from 'lucide-react';
-import { MasarBadge, MasarButton, MasarCard, MasarInput, MasarNumericInput, MasarPageHeader, MasarQuotaBar } from '@/components/masar';
-import { getFacultyRemainingCapacity, getFacultyTotalLoad, NATIONAL_CAP_EXCEEDED_MESSAGE, NATIONAL_SUPERVISION_CAP, validateSupervisorAssignment } from '@/domain/rules';
+import {
+  ChamferedTagInput, MasarBadge, MasarButton, MasarCard, MasarForm, MasarInlineTags,
+  MasarNotice, MasarNumericInput, MasarPageHeader, MasarQuotaBar,
+} from '@/components/masar';
+import { getFacultyRemainingCapacity, getFacultyTotalLoad, NATIONAL_SUPERVISION_CAP } from '@/domain/rules';
 import { THESIS_STAGE_LABELS } from '@/domain/schemas';
+import { updateExternalQuotaInputSchema } from '@/domain/validation';
 import { useFacultyProfile, useStudentsList, useThesesList, useUpdateExternalQuota } from '@/hooks/queries/useMasarQueries';
+import { applyApiErrorsToForm } from '@/lib/apiErrors';
 import { buildWhatsAppUrl, getArabicMonogram } from '@/lib/utils';
+
+import { useUiStore } from '@/stores/useUiStore';
+
+interface ExternalQuotaForm { externalActiveCount: number; externalUniversities: string[]; }
 
 export function FacultyProfilePage() {
   const { id } = useParams<{ id: string }>();
+  const demoRole = useUiStore((s) => s.demoRole);
+  const activeUserId = useUiStore((s) => s.activeUserId);
+  const canEditQuota = demoRole === 'coordinator' || (demoRole === 'faculty' && activeUserId === id);
   const { data: faculty, isLoading } = useFacultyProfile(id);
   const { data: theses = [] } = useThesesList();
   const { data: students = [] } = useStudentsList();
   const updateExternalQuota = useUpdateExternalQuota();
 
-  const [externalCount, setExternalCount] = useState(0);
-  const [universitiesText, setUniversitiesText] = useState('');
-  const [formError, setFormError] = useState<string | null>(null);
+  const [universities, setUniversities] = useState<string[]>([]);
+  const [globalError, setGlobalError] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState(false);
+
+  const { control, handleSubmit, reset, setError, formState: { errors } } = useForm<ExternalQuotaForm>({
+    resolver: zodResolver(updateExternalQuotaInputSchema),
+    defaultValues: { externalActiveCount: 0, externalUniversities: [] },
+  });
 
   useEffect(() => {
     if (!faculty) return;
-    setExternalCount(faculty.externalActiveCount);
-    setUniversitiesText(faculty.externalUniversities.join('، '));
-    setFormError(null);
+    reset({ externalActiveCount: faculty.externalActiveCount, externalUniversities: faculty.externalUniversities });
+    setUniversities(faculty.externalUniversities);
+    setGlobalError(null);
     setSavedNotice(false);
-  }, [faculty]);
+  }, [faculty, reset]);
 
   const studentNameById = useMemo(() => new Map(students.map((s) => [s.id, s.fullName])), [students]);
   const supervisees = useMemo(() => (faculty ? theses.filter((t) => t.supervisorId === faculty.id || t.coSupervisorId === faculty.id) : []), [theses, faculty]);
 
   if (isLoading) return <MasarCard><p className="text-body-md text-on-surface-muted">جاري تحميل ملف عضو هيئة التدريس...</p></MasarCard>;
-
   if (!faculty) {
     return (
-      <MasarCard className="space-y-4">
+      <MasarCard innerClassName="space-y-4">
         <p className="text-body-md font-medium text-on-surface">لم يتم العثور على ملف عضو هيئة التدريس المطلوب.</p>
         <Link to="/faculty/directory" className="inline-flex items-center gap-1.5 text-body-sm font-medium text-primary hover:underline">
-          <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
-          <span>العودة إلى دليل هيئة التدريس</span>
+          <ArrowRight className="h-4 w-4" strokeWidth={1.6} /><span>العودة إلى دليل هيئة التدريس</span>
         </Link>
       </MasarCard>
     );
@@ -49,37 +65,26 @@ export function FacultyProfilePage() {
   const maxExternalAllowed = Math.max(0, NATIONAL_SUPERVISION_CAP - faculty.localActiveCount);
   const quotaTone = totalLoad >= NATIONAL_SUPERVISION_CAP ? 'full-cap' : totalLoad === NATIONAL_SUPERVISION_CAP - 1 ? 'near-cap' : 'available';
 
-  const handleSaveQuota = (e: FormEvent) => {
-    e.preventDefault();
+  const onValidSubmit = async (vals: ExternalQuotaForm) => {
     setSavedNotice(false);
-    const check = validateSupervisorAssignment({ localActiveCount: faculty.localActiveCount, externalActiveCount: externalCount }, 0);
-    if (!check.ok) {
-      setFormError(NATIONAL_CAP_EXCEEDED_MESSAGE);
-      return;
+    setGlobalError(null);
+    try {
+      await updateExternalQuota.mutateAsync({ facultyId: faculty.id, externalActiveCount: vals.externalActiveCount, externalUniversities: universities });
+      setSavedNotice(true);
+    } catch (err) {
+      applyApiErrorsToForm(err, setError, setGlobalError);
     }
-    const externalUniversities = universitiesText.split(/[،,]+/).map((item) => item.trim()).filter(Boolean);
-    setFormError(null);
-    updateExternalQuota.mutate(
-      { facultyId: faculty.id, externalActiveCount: externalCount, externalUniversities },
-      { onSuccess: () => setSavedNotice(true), onError: (err) => setFormError(err instanceof Error ? err.message : NATIONAL_CAP_EXCEEDED_MESSAGE) },
-    );
   };
 
   return (
     <div className="space-y-6">
       <MasarPageHeader
-        eyebrow="ملف عضو هيئة التدريس والنصاب الوطني"
-        title={faculty.fullName}
-        subtitle={`${faculty.rank} — ${faculty.department}`}
+        eyebrow="ملف عضو هيئة التدريس والنصاب الوطني" title={faculty.fullName} subtitle={`${faculty.rank} — ${faculty.department}`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Link to="/faculty/directory" className="inline-flex items-center gap-1.5 border border-border bg-surface px-3 py-2 text-body-sm font-medium text-on-surface masar-chamfer-sm hover:bg-surface-hover">
-              <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
-              <span>الدليل</span>
-            </Link>
-            <a href={buildWhatsAppUrl(faculty.phone, `السلام عليكم ${faculty.fullName}، تواصل من منصة مسار بخصوص الإشراف الأكاديمي.`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-status-available px-3.5 py-2 text-body-sm font-medium text-on-primary masar-chamfer-sm transition-opacity hover:opacity-90">
-              <MessageCircle className="h-4 w-4" strokeWidth={1.6} />
-              <span>تواصل عبر واتساب</span>
+            <Link to="/faculty/directory"><MasarButton variant="secondary" size="sm" leadingIcon={<ArrowRight className="h-4 w-4" strokeWidth={1.6} />}>الدليل</MasarButton></Link>
+            <a href={buildWhatsAppUrl(faculty.phone, `السلام عليكم ${faculty.fullName}، تواصل من منصة مسار بخصوص الإشراف الأكاديمي.`)} target="_blank" rel="noopener noreferrer">
+              <MasarButton variant="whatsapp" size="sm" leadingIcon={<MessageCircle className="h-4 w-4" strokeWidth={1.6} />}>تواصل عبر واتساب</MasarButton>
             </a>
           </div>
         }
@@ -88,43 +93,38 @@ export function FacultyProfilePage() {
         <MasarCard className="lg:col-span-2">
           <div className="space-y-5">
             <div className="flex flex-wrap items-start gap-4">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center bg-primary/10 font-serif text-headline-sm font-bold text-primary masar-chamfer-sm">{getArabicMonogram(faculty.fullName)}</span>
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[3px] bg-primary/10 font-title text-headline-md font-bold text-primary">{getArabicMonogram(faculty.fullName)}</span>
               <div className="flex-1 space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-3">
                   <MasarBadge tone={quotaTone}>{remaining > 0 ? `متبقٍ ${remaining} مقاعد للإشراف` : 'مكتمل السقف الوطني 7/7'}</MasarBadge>
-                  {faculty.specializations.map((spec) => <MasarBadge key={spec} tone="info">{spec}</MasarBadge>)}
+                  <MasarInlineTags items={faculty.specializations} />
                 </div>
                 <div className="flex flex-wrap gap-4 text-body-sm text-on-surface-muted">
                   <span className="inline-flex items-center gap-1.5"><Mail className="h-4 w-4" strokeWidth={1.6} />{faculty.email}</span>
-                  <span className="inline-flex items-center gap-1.5 font-mono tabular-nums"><Phone className="h-4 w-4" strokeWidth={1.6} />{faculty.phone}</span>
+                  <span className="inline-flex items-center gap-1.5 font-mono tabular-nums"><Phone className="h-4 w-4" strokeWidth={1.6} /><span dir="ltr">{faculty.phone}</span></span>
                 </div>
               </div>
             </div>
             <MasarQuotaBar localCount={faculty.localActiveCount} externalCount={faculty.externalActiveCount} showLegend />
           </div>
         </MasarCard>
-        <MasarCard>
-          <form onSubmit={handleSaveQuota} className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Building2 className="h-4 w-4 text-primary" strokeWidth={1.6} />
-              <h2 className="font-serif text-title-md font-bold text-on-surface">إقرار الإشراف الخارجي</h2>
-            </div>
-            <MasarNumericInput label="عدد طلاب الإشراف بالجامعات الأخرى" value={externalCount} onChange={setExternalCount} min={0} max={maxExternalAllowed} suffix="طلاب" hint={`الحد الأقصى المسموح خارجياً: ${maxExternalAllowed} (السقف الوطني 7/7)`} error={formError ?? undefined} />
-            <MasarInput label="الجامعات الليبية الأخرى" value={universitiesText} onChange={(e) => setUniversitiesText(e.target.value)} placeholder="مثال: جامعة طرابلس، جامعة صبراتة" hint="افصل بين أسماء الجامعات بفاصلة." />
-            {savedNotice && <p className="text-label-sm font-medium text-status-available">تم تحديث إقرار النصاب الخارجي بنجاح.</p>}
-            <MasarButton type="submit" fullWidth disabled={updateExternalQuota.isPending} leadingIcon={<Save className="h-4 w-4" strokeWidth={1.6} />}>حفظ إقرار النصاب</MasarButton>
-          </form>
-        </MasarCard>
+        {canEditQuota && (
+          <MasarCard>
+            <MasarForm onSubmit={handleSubmit(onValidSubmit)} showRequiredLegend errorCount={Object.keys(errors).length} className="space-y-4">
+              <div className="flex items-center gap-2"><Building2 className="h-4 w-4 text-primary" strokeWidth={1.6} /><h2 className="font-title text-title-md font-semibold text-on-surface">إقرار الإشراف الخارجي</h2></div>
+              <Controller control={control} name="externalActiveCount" render={({ field }) => <MasarNumericInput label="عدد طلاب الإشراف بالجامعات الأخرى" required value={field.value} onChange={field.onChange} min={0} max={maxExternalAllowed} suffix="طلاب" hint={`الحد الأقصى المسموح خارجياً: ${maxExternalAllowed} (السقف الوطني 7/7)`} error={errors.externalActiveCount?.message} />} />
+              <ChamferedTagInput label="الجامعات الليبية الأخرى" value={universities} onChange={setUniversities} maxTags={6} placeholder="أضف اسم الجامعة ثم اضغط Enter" />
+              {globalError && <MasarNotice tone="full-cap">{globalError}</MasarNotice>}
+              {savedNotice && <MasarNotice tone="available">تم تحديث إقرار النصاب الخارجي بنجاح.</MasarNotice>}
+              <MasarButton type="submit" fullWidth disabled={updateExternalQuota.isPending} leadingIcon={<Save className="h-4 w-4" strokeWidth={1.6} />}>حفظ إقرار النصاب</MasarButton>
+            </MasarForm>
+          </MasarCard>
+        )}
       </div>
       <MasarCard>
         <div className="space-y-4">
-          <div className="flex items-center gap-2">
-            <BookOpen className="h-4 w-4 text-primary" strokeWidth={1.6} />
-            <h2 className="font-serif text-title-md font-bold text-on-surface">الرسائل قيد الإشراف ({supervisees.length})</h2>
-          </div>
-          {supervisees.length === 0 ? (
-            <p className="text-body-sm text-on-surface-muted">لا توجد رسائل مسجلة حالياً تحت إشراف هذا العضو.</p>
-          ) : (
+          <div className="flex items-center gap-2"><BookOpen className="h-4 w-4 text-primary" strokeWidth={1.6} /><h2 className="font-title text-title-md font-semibold text-on-surface">الرسائل قيد الإشراف ({supervisees.length})</h2></div>
+          {supervisees.length === 0 ? <p className="text-body-sm text-on-surface-muted">لا توجد رسائل مسجلة حالياً تحت إشراف هذا العضو.</p> : (
             <ul className="divide-y divide-border">
               {supervisees.map((thesis) => (
                 <li key={thesis.id} className="py-3 first:pt-0 last:pb-0">

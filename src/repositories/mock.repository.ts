@@ -18,19 +18,33 @@ import {
   type Form19Availability,
   type Form23BlindReview,
   type MasarDatabaseState,
+  type MasarNotification,
   type MatchRecommendation,
+  type PersonalDocument,
   type Student,
   type SystemSettings,
   type Thesis,
+  type ThesisComment,
   type ThesisStage,
+  type ThesisVersion,
+  type UserPreferences,
 } from '@/domain/schemas';
 import { createZawiaSeedState } from '@/mocks/zawiaSeed';
 import type {
+  AddThesisCommentInput,
+  AddThesisVersionInput,
+  AddUserDocumentInput,
   AssignSupervisorInput,
   BulkAssignResult,
   BulkAssignSupervisorInput,
+  ChangePasswordInput,
+  CreateCoordinatorFacultyInput,
+  CreateCoordinatorRoomInput,
+  CreateCoordinatorStudentInput,
+  CreateDefenseSessionInput,
   CreateThesisProposalInput,
   ExaminerInviteDTO,
+  FacultySelfQuotaDTO,
   IMasarRepository,
   ImportCsvRecordsInput,
   ImportCsvResult,
@@ -40,9 +54,15 @@ import type {
   SubmitForm10Input,
   SubmitForm19Input,
   ToggleForm6FreezeInput,
+  UpdateCoordinatorFacultyInput,
+  UpdateCoordinatorRoomInput,
+  UpdateCoordinatorStudentInput,
   UpdateExternalQuotaInput,
   UpdateFacultySelfProfileInput,
   UpdateSystemSettingsInput,
+  UpdateUserPreferencesInput,
+  UpdateUserProfileInput,
+  UserProfileRecord,
 } from './types';
 
 export const MASAR_STORAGE_KEY = 'masar_zawia_demo_v1';
@@ -510,7 +530,7 @@ export class MockMasarRepository implements IMasarRepository {
       action: 'SUBMIT_FORM10_EVALUATION',
       entityType: 'thesis',
       entityId: thesis.id,
-      details: `تقييم المتابعة الشهرية (نموذج 10) لشهر ${input.monthLabel} للرسالة ${thesis.code}.`,
+      details: `تقييم المتابعة الدورية (نموذج 10) للفترة ${input.monthLabel} للرسالة ${thesis.code}.`,
     });
 
     this.saveState(state);
@@ -1154,4 +1174,545 @@ export class MockMasarRepository implements IMasarRepository {
     return updated;
   }
 
+  async getUserProfile(userId: string): Promise<UserProfileRecord | null> {
+    const db = this.loadState();
+    const faculty = db.faculty.find((f) => f.id === userId);
+    if (faculty) {
+      return {
+        userId: faculty.id,
+        role: faculty.isCoordinator ? 'coordinator' : 'faculty',
+        fullName: faculty.fullName,
+        email: faculty.email,
+        phone: faculty.phone,
+        departmentOrTrack: faculty.department,
+        rankOrSemester: faculty.rank,
+        bio: faculty.bio ?? '',
+        specializations: faculty.specializations,
+        localActiveCount: faculty.localActiveCount,
+        externalActiveCount: faculty.externalActiveCount,
+        externalUniversities: faculty.externalUniversities,
+        updatedAt: faculty.updatedAt,
+      };
+    }
+
+    const student = db.students.find((s) => s.id === userId);
+    if (student) {
+      return {
+        userId: student.id,
+        role: 'student',
+        fullName: student.fullName,
+        email: student.email,
+        phone: student.phone,
+        departmentOrTrack: student.track,
+        rankOrSemester: student.enrollmentSemester,
+        registrationNumber: student.registrationNumber,
+        gpa: student.gpa,
+        specializations: [],
+        localActiveCount: 0,
+        externalActiveCount: 0,
+        externalUniversities: [],
+        updatedAt: student.updatedAt,
+      };
+    }
+
+    return null;
+  }
+
+  async updateUserProfile(input: UpdateUserProfileInput): Promise<UserProfileRecord> {
+    const db = this.loadState();
+    const trimmedName = input.fullName.trim();
+    const trimmedEmail = input.email.trim();
+    const trimmedPhone = input.phone.trim();
+    if (trimmedName.length < 3) {
+      throw new Error('يرجى إدخال الاسم الكامل بشكل صحيح.');
+    }
+    if (!trimmedEmail.includes('@')) {
+      throw new Error('يرجى إدخال بريد إلكتروني جامعي صالح.');
+    }
+
+    const facultyIdx = db.faculty.findIndex((f) => f.id === input.userId);
+    if (facultyIdx !== -1 && db.faculty[facultyIdx]) {
+      const member = db.faculty[facultyIdx];
+      const cap = db.settings.nationalSupervisionCap;
+      const nextSpecs = input.specializations ?? member.specializations;
+      if (nextSpecs.length < 3 || nextSpecs.length > 5) {
+        throw new Error('يرجى إدخال من 3 إلى 5 وسوم تخصصية دقيقة لتفعيل المطابقة الذكية.');
+      }
+      const nextExt = Math.max(
+        0,
+        Math.trunc(input.externalActiveCount ?? member.externalActiveCount),
+      );
+      if (member.localActiveCount + nextExt > cap) {
+        throw new Error(`تجاوز السقف الوطني للإشراف (${cap}/${cap} طلاب على مستوى الجامعات الليبية)`);
+      }
+
+      const updatedFaculty: FacultyMember = {
+        ...member,
+        fullName: trimmedName,
+        email: trimmedEmail,
+        phone: trimmedPhone,
+        bio: input.bio?.trim() ?? member.bio,
+        specializations: nextSpecs,
+        externalActiveCount: nextExt,
+        externalUniversities: input.externalUniversities ?? member.externalUniversities,
+        isAvailableForNew: member.localActiveCount + nextExt < cap,
+        updatedAt: nowIso(),
+      };
+      db.faculty[facultyIdx] = updatedFaculty;
+
+      this.appendAuditLog(db, {
+        actorName: updatedFaculty.fullName,
+        actorRole: updatedFaculty.isCoordinator ? 'coordinator' : 'faculty',
+        action: 'UPDATE_PERSONAL_PROFILE',
+        entityType: 'faculty',
+        entityId: updatedFaculty.id,
+        details: `تحديث البيانات الشخصية والملف الأكاديمي (${updatedFaculty.email}).`,
+      });
+
+      this.saveState(db);
+      const profile = await this.getUserProfile(updatedFaculty.id);
+      if (!profile) throw new Error('تعذر قراءة الملف المحدث');
+      return profile;
+    }
+
+    const stuIdx = db.students.findIndex((s) => s.id === input.userId);
+    if (stuIdx !== -1 && db.students[stuIdx]) {
+      const stu = db.students[stuIdx];
+      const updatedStu: Student = {
+        ...stu,
+        fullName: trimmedName,
+        email: trimmedEmail,
+        phone: trimmedPhone,
+        updatedAt: nowIso(),
+      };
+      db.students[stuIdx] = updatedStu;
+      this.appendAuditLog(db, {
+        actorName: updatedStu.fullName,
+        actorRole: 'student',
+        action: 'UPDATE_STUDENT_PROFILE',
+        entityType: 'student',
+        entityId: updatedStu.id,
+        details: `تحديث البيانات الشخصية للطالب (${updatedStu.email}).`,
+      });
+      this.saveState(db);
+      const profile = await this.getUserProfile(updatedStu.id);
+      if (!profile) throw new Error('تعذر قراءة الملف المحدث');
+      return profile;
+    }
+
+    throw new Error('لم يتم العثور على ملف المستخدم.');
+  }
+
+  async changeUserPassword(input: ChangePasswordInput): Promise<{ success: boolean; updatedAt: string }> {
+    const db = this.loadState();
+    if (input.currentPassword.trim().length < 4) {
+      throw new Error('يرجى إدخال كلمة المرور الحالية.');
+    }
+    if (input.newPassword.trim().length < 8) {
+      throw new Error('كلمة المرور الجديدة يجب أن تتكون من 8 خانات على الأقل.');
+    }
+    const profile = await this.getUserProfile(input.userId);
+    const ts = nowIso();
+    this.appendAuditLog(db, {
+      actorName: profile?.fullName ?? 'مستخدم المنصة',
+      actorRole: profile?.role ?? 'faculty',
+      action: 'PASSWORD_UPDATED',
+      entityType: 'security',
+      entityId: input.userId,
+      details: 'تم تحديث كلمة المرور بنجاح وفق سياسة أمان جامعة الزاوية.',
+    });
+    this.saveState(db);
+    return { success: true, updatedAt: ts };
+  }
+
+  async listUserDocuments(userId: string): Promise<PersonalDocument[]> {
+    const db = this.loadState();
+    return (db.userDocuments ?? []).filter((doc) => doc.userId === userId);
+  }
+
+  async addUserDocument(input: AddUserDocumentInput): Promise<PersonalDocument> {
+    const db = this.loadState();
+    const doc: PersonalDocument = {
+      id: generateId('doc'),
+      userId: input.userId,
+      title: input.title.trim() || input.fileName,
+      category: input.category,
+      fileName: input.fileName,
+      sizeLabel: input.sizeLabel,
+      formCode: input.formCode,
+      uploadedAt: nowIso(),
+    };
+    db.userDocuments = [doc, ...(db.userDocuments ?? [])];
+    this.saveState(db);
+    return doc;
+  }
+
+  async removeUserDocument(userId: string, docId: string): Promise<void> {
+    const db = this.loadState();
+    db.userDocuments = (db.userDocuments ?? []).filter(
+      (doc) => !(doc.userId === userId && doc.id === docId),
+    );
+    this.saveState(db);
+  }
+
+  async getUserPreferences(userId: string): Promise<UserPreferences> {
+    const db = this.loadState();
+    const storage = getSafeStorage();
+    const savedFont = storage?.getItem(`masar_font_scale_${userId}`);
+    const validFont =
+      savedFont === '100' || savedFont === '112.5' || savedFont === '125' ? savedFont : undefined;
+
+    const existing = db.userPreferences?.[userId];
+    if (existing) {
+      return {
+        ...existing,
+        fontScale: validFont ?? existing.fontScale,
+      };
+    }
+
+    return {
+      userId,
+      fontScale: validFont ?? '100',
+      emailAlerts: true,
+      whatsappAlerts: true,
+      deadlineReminders: true,
+      updatedAt: nowIso(),
+    };
+  }
+
+  async updateUserPreferences(input: UpdateUserPreferencesInput): Promise<UserPreferences> {
+    const db = this.loadState();
+    const current = await this.getUserPreferences(input.userId);
+    const updated: UserPreferences = {
+      userId: input.userId,
+      fontScale: input.fontScale ?? current.fontScale,
+      emailAlerts: input.emailAlerts ?? current.emailAlerts,
+      whatsappAlerts: input.whatsappAlerts ?? current.whatsappAlerts,
+      deadlineReminders: input.deadlineReminders ?? current.deadlineReminders,
+      updatedAt: nowIso(),
+    };
+    db.userPreferences = {
+      ...(db.userPreferences ?? {}),
+      [input.userId]: updated,
+    };
+
+    const storage = getSafeStorage();
+    if (storage && input.fontScale) {
+      try {
+        storage.setItem(`masar_font_scale_${input.userId}`, updated.fontScale);
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+
+    this.saveState(db);
+    return updated;
+  }
+
+  async listNotifications(role?: DemoRole): Promise<MasarNotification[]> {
+    const db = this.loadState();
+    const items = db.notifications ?? [];
+    if (!role) return items;
+    return items.filter((item) => item.targetRoles.includes(role));
+  }
+
+  async markNotificationRead(id: string): Promise<void> {
+    const db = this.loadState();
+    db.notifications = (db.notifications ?? []).map((item) =>
+      item.id === id ? { ...item, read: true } : item,
+    );
+    this.saveState(db);
+  }
+
+  async markAllNotificationsRead(role?: DemoRole): Promise<void> {
+    const db = this.loadState();
+    db.notifications = (db.notifications ?? []).map((item) =>
+      !role || item.targetRoles.includes(role) ? { ...item, read: true } : item,
+    );
+    this.saveState(db);
+  }
+
+  private readonly mockVersions = new Map<string, ThesisVersion[]>();
+  private readonly mockComments = new Map<string, ThesisComment[]>();
+
+  async listThesisVersions(thesisId: string): Promise<ThesisVersion[]> {
+    return this.mockVersions.get(thesisId) ?? [];
+  }
+
+  async addThesisVersion(input: AddThesisVersionInput): Promise<ThesisVersion> {
+    const existing = this.mockVersions.get(input.thesisId) ?? [];
+    const created: ThesisVersion = {
+      id: generateId('ver'),
+      thesisId: input.thesisId,
+      versionNumber: existing.length + 1,
+      fileName: input.fileName,
+      fileSizeBytes: input.fileSizeBytes,
+      fileUrl: input.fileUrl,
+      storageType: input.storageType,
+      uploadedAt: nowIso(),
+    };
+    this.mockVersions.set(input.thesisId, [...existing, created]);
+    return created;
+  }
+
+  async listThesisComments(thesisId: string): Promise<ThesisComment[]> {
+    return this.mockComments.get(thesisId) ?? [];
+  }
+
+  async addThesisComment(input: AddThesisCommentInput): Promise<ThesisComment> {
+    const existing = this.mockComments.get(input.thesisId) ?? [];
+    const created: ThesisComment = {
+      id: generateId('cmt'),
+      thesisId: input.thesisId,
+      versionId: input.versionId,
+      authorId: 'fac-01',
+      authorName: 'د. زايد العربي خليفة',
+      authorRole: 'coordinator',
+      pageRef: input.pageRef,
+      body: input.body,
+      status: 'open',
+      createdAt: nowIso(),
+    };
+    this.mockComments.set(input.thesisId, [created, ...existing]);
+    return created;
+  }
+
+  async toggleThesisCommentStatus(thesisId: string, commentId: string): Promise<ThesisComment> {
+    const existing = this.mockComments.get(thesisId) ?? [];
+    let updated: ThesisComment | null = null;
+    const next = existing.map((c) => {
+      if (c.id !== commentId) return c;
+      updated = { ...c, status: c.status === 'resolved' ? 'open' : 'resolved' };
+      return updated;
+    });
+    this.mockComments.set(thesisId, next);
+    if (!updated) throw new Error('لم يتم العثور على الملاحظة العلمية.');
+    return updated;
+  }
+
+  async createDefenseSession(input: CreateDefenseSessionInput): Promise<DefenseScheduleSlot> {
+    const db = this.loadState();
+    const ts = nowIso();
+    const created: DefenseScheduleSlot = {
+      id: generateId('slot'),
+      thesisId: input.thesisId,
+      committeeId: input.committeeId,
+      roomId: input.roomId,
+      date: input.date,
+      startTime: input.startTime,
+      endTime: input.endTime,
+      status: input.status === 'proposed' ? 'proposed' : 'confirmed',
+      createdAt: ts,
+      updatedAt: ts,
+    };
+    db.scheduleSlots = [created, ...db.scheduleSlots];
+    this.saveState(db);
+    return created;
+  }
+
+  async getMyFacultyQuota(): Promise<FacultySelfQuotaDTO> {
+    const db = this.loadState();
+    const fac = db.faculty[0]!;
+    const totalLoad = fac.localActiveCount + fac.externalActiveCount;
+    return {
+      ...fac,
+      zawiaLoad: fac.localActiveCount,
+      externalLoad: fac.externalActiveCount,
+      totalLoad,
+      maxCap: NATIONAL_SUPERVISION_CAP,
+      quotaStatus: totalLoad >= 7 ? 'full_cap' : totalLoad >= 6 ? 'near_cap' : 'available',
+    };
+  }
+
+  async createCoordinatorFaculty(input: CreateCoordinatorFacultyInput): Promise<FacultyMember> {
+    const db = this.loadState();
+    const ts = nowIso();
+    const created: FacultyMember = {
+      id: generateId('fac'),
+      fullName: input.fullName,
+      rank: input.academicRank,
+      department: input.department ?? 'قسم هندسة البرمجيات',
+      email: input.email,
+      phone: input.whatsapp ?? '+218910000000',
+      specializations: input.specializations,
+      localActiveCount: 0,
+      externalActiveCount: input.externalQuota,
+      externalUniversities: input.externalUniversities,
+      isCoordinator: false,
+      isAvailableForNew: input.externalQuota < NATIONAL_SUPERVISION_CAP,
+      isActive: true,
+      bio: input.bio,
+      createdAt: ts,
+      updatedAt: ts,
+    };
+    db.faculty = [created, ...db.faculty];
+    this.saveState(db);
+    return created;
+  }
+
+  async updateCoordinatorFaculty(input: UpdateCoordinatorFacultyInput): Promise<FacultyMember> {
+    const db = this.loadState();
+    const idx = db.faculty.findIndex((f) => f.id === input.id);
+    if (idx === -1) throw new Error('عضو هيئة التدريس غير موجود');
+    const existing = db.faculty[idx]!;
+    const updated: FacultyMember = {
+      ...existing,
+      fullName: input.fullName ?? existing.fullName,
+      rank: input.academicRank ?? existing.rank,
+      department: input.department ?? existing.department,
+      specializations: input.specializations ?? existing.specializations,
+      externalActiveCount: input.externalQuota ?? existing.externalActiveCount,
+      externalUniversities: input.externalUniversities ?? existing.externalUniversities,
+      phone: input.whatsapp ?? existing.phone,
+      bio: input.bio ?? existing.bio,
+      updatedAt: nowIso(),
+    };
+    db.faculty[idx] = updated;
+    this.saveState(db);
+    return updated;
+  }
+
+  async toggleCoordinatorFacultyStatus(id: string, isActive: boolean): Promise<FacultyMember> {
+    const db = this.loadState();
+    const idx = db.faculty.findIndex((f) => f.id === id);
+    if (idx === -1) throw new Error('عضو هيئة التدريس غير موجود');
+    const updated: FacultyMember = { ...db.faculty[idx]!, isActive, updatedAt: nowIso() };
+    db.faculty[idx] = updated;
+    this.saveState(db);
+    return updated;
+  }
+
+  async createCoordinatorStudent(input: CreateCoordinatorStudentInput): Promise<Student> {
+    const db = this.loadState();
+    const ts = nowIso();
+    const created: Student = {
+      id: generateId('stu'),
+      registrationNumber: input.studentNumber,
+      fullName: input.fullName,
+      email: input.email,
+      phone: input.whatsapp ?? '+218920000000',
+      track: input.specialization,
+      enrollmentSemester: input.enrollmentSemester ?? 'خريف 2026',
+      gpa: input.gpa,
+      isActive: true,
+      createdAt: ts,
+      updatedAt: ts,
+    };
+    db.students = [created, ...db.students];
+    this.saveState(db);
+    return created;
+  }
+
+  async updateCoordinatorStudent(input: UpdateCoordinatorStudentInput): Promise<Student> {
+    const db = this.loadState();
+    const idx = db.students.findIndex((s) => s.id === input.id);
+    if (idx === -1) throw new Error('الطالب غير موجود');
+    const existing = db.students[idx]!;
+    const updated: Student = {
+      ...existing,
+      fullName: input.fullName ?? existing.fullName,
+      registrationNumber: input.studentNumber ?? existing.registrationNumber,
+      gpa: input.gpa ?? existing.gpa,
+      track: input.specialization ?? existing.track,
+      enrollmentSemester: input.enrollmentSemester ?? existing.enrollmentSemester,
+      phone: input.whatsapp ?? existing.phone,
+      updatedAt: nowIso(),
+    };
+    db.students[idx] = updated;
+    this.saveState(db);
+    return updated;
+  }
+
+  async toggleCoordinatorStudentStatus(id: string, isActive: boolean): Promise<Student> {
+    const db = this.loadState();
+    const idx = db.students.findIndex((s) => s.id === id);
+    if (idx === -1) throw new Error('الطالب غير موجود');
+    const updated: Student = { ...db.students[idx]!, isActive, updatedAt: nowIso() };
+    db.students[idx] = updated;
+    this.saveState(db);
+    return updated;
+  }
+
+  async createCoordinatorRoom(input: CreateCoordinatorRoomInput): Promise<DefenseRoom> {
+    const db = this.loadState();
+    const ts = nowIso();
+    const created: DefenseRoom = {
+      id: generateId('room'),
+      code: input.code,
+      name: input.name,
+      building: input.building,
+      capacity: input.capacity,
+      hasProjector: input.hasProjector ?? true,
+      hasVideoConf: input.hasVideoConf ?? false,
+      status: input.isAvailable === false ? 'maintenance' : 'available',
+      createdAt: ts,
+      updatedAt: ts,
+    };
+    db.rooms = [created, ...db.rooms];
+    this.saveState(db);
+    return created;
+  }
+
+  async updateCoordinatorRoom(input: UpdateCoordinatorRoomInput): Promise<DefenseRoom> {
+    const db = this.loadState();
+    const idx = db.rooms.findIndex((r) => r.id === input.id);
+    if (idx === -1) throw new Error('القاعة غير موجودة');
+    const existing = db.rooms[idx]!;
+    const updated: DefenseRoom = {
+      ...existing,
+      code: input.code ?? existing.code,
+      name: input.name ?? existing.name,
+      building: input.building ?? existing.building,
+      capacity: input.capacity ?? existing.capacity,
+      hasProjector: input.hasProjector ?? existing.hasProjector,
+      hasVideoConf: input.hasVideoConf ?? existing.hasVideoConf,
+      status: input.isAvailable === undefined ? existing.status : input.isAvailable ? 'available' : 'maintenance',
+      updatedAt: nowIso(),
+    };
+    db.rooms[idx] = updated;
+    this.saveState(db);
+    return updated;
+  }
+
+  async issueBlindReview(input: { thesisId: string; reviewerAlias?: string }): Promise<Form23BlindReview> {
+    const db = this.loadState();
+    const ts = nowIso();
+    const created: Form23BlindReview = {
+      id: generateId('br'),
+      thesisId: input.thesisId,
+      token: `blind-tok-${Date.now()}`,
+      anonymousCode: `ZU-BLIND-2026-${Math.floor(100 + Math.random() * 899)}`,
+      reviewerAlias: input.reviewerAlias ?? 'محكم علمي سري',
+      assignedAt: ts,
+      dueAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+      status: 'pending',
+      recommendation: null,
+      comments: null,
+      submittedAt: null,
+      createdAt: ts,
+      updatedAt: ts,
+    };
+    db.blindReviews = [created, ...db.blindReviews];
+    this.saveState(db);
+    return created;
+  }
+
+  async updateThesisStatus(input: {
+    thesisId: string;
+    status: 'active' | 'frozen' | 'completed' | 'withdrawn';
+  }): Promise<Thesis> {
+    const db = this.loadState();
+    const idx = db.theses.findIndex((t) => t.id === input.thesisId);
+    if (idx === -1) throw new Error('الرسالة غير موجودة');
+    const existing = db.theses[idx]!;
+    const updated: Thesis = {
+      ...existing,
+      status: input.status,
+      stage: input.status === 'completed' ? 'completed_form25' : existing.stage,
+      updatedAt: nowIso(),
+    };
+    db.theses[idx] = updated;
+    this.saveState(db);
+    return updated;
+  }
 }

@@ -1,9 +1,18 @@
 import { useId, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import { Command } from 'cmdk';
-import { DayPicker } from 'react-day-picker';
+import { DayPicker, type ChevronProps } from 'react-day-picker';
 import { ar } from 'date-fns/locale';
-import { Calendar as CalendarIcon, Check, ChevronDown, Clock, Lock, Search } from 'lucide-react';
+import {
+  Calendar as CalendarIcon,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Lock,
+  Search,
+} from 'lucide-react';
 import { cn, formatArabicDate, getArabicMonogram } from '@/lib/utils';
 import { MasarQuotaBar } from './MasarDataDisplay';
 import { MasarSelect } from './MasarInputs';
@@ -19,6 +28,7 @@ export interface MasarSupervisorComboboxProps {
   onChange: (supervisorId: string) => void;
   placeholder?: string;
   disabled?: boolean;
+  required?: boolean;
   className?: string;
 }
 
@@ -36,6 +46,7 @@ export function MasarSupervisorCombobox({
   onChange,
   placeholder = 'ابحث عن عضو هيئة تدريس...',
   disabled = false,
+  required = false,
   className,
 }: MasarSupervisorComboboxProps) {
   const [open, setOpen] = useState(false);
@@ -52,147 +63,163 @@ export function MasarSupervisorCombobox({
           className="block text-label-md font-medium text-on-surface"
         >
           {label}
+          {required && (
+            <span className="ms-1 font-bold text-[#B91C1C]" aria-hidden="true">
+              *
+            </span>
+          )}
         </label>
       )}
       <Popover.Root open={open} onOpenChange={setOpen}>
         <Popover.Trigger asChild>
-          <button
-            id={triggerId}
-            type="button"
-            disabled={disabled}
-            aria-expanded={open}
+          <div
             className={cn(
-              'flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-start transition-colors duration-[120ms] focus:outline-none',
-              disabled ? 'bg-[#F8FAFC] opacity-60 cursor-not-allowed' : 'bg-white',
+              'p-px masar-chamfer-sm transition-colors duration-[120ms]',
               error
-                ? 'border-[#B91C1C] ring-2 ring-[#B91C1C]/15'
+                ? 'bg-[#B91C1C]'
                 : open
-                  ? 'border-[#003B8E] ring-2 ring-[#003B8E]/15'
-                  : 'border-[#CBD5E1] hover:border-[#003B8E]/60'
+                  ? 'bg-[#003B8E]'
+                  : 'bg-[#D4D8DF] hover:bg-[#003B8E]/60',
+              disabled && 'opacity-60'
             )}
           >
-            {selected ? (
-              <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-2">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#EEF4FF] font-headline text-sm font-bold text-[#003B8E]">
-                    {getArabicMonogram(selected.name)}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-body-sm font-medium text-[#1B2430]">
-                      {selected.name}
-                    </p>
-                    <p className="truncate text-label-sm text-[#54647B]">
-                      {selected.academicRank} — {selected.specialization}
-                    </p>
-                  </div>
-                </div>
-                <span className="shrink-0 font-mono text-mono-sm font-semibold text-[#003B8E] tabular-nums">
-                  {selected.localActiveCount + selected.externalActiveCount}/
-                  {selected.maxQuota ?? 7}
-                </span>
-              </div>
-            ) : (
-              <span className="text-body-md text-[#64748B]">{placeholder}</span>
-            )}
-            <ChevronDown
+            <button
+              id={triggerId}
+              type="button"
+              disabled={disabled}
+              aria-expanded={open}
+              aria-required={required || undefined}
+              aria-invalid={Boolean(error)}
               className={cn(
-                'h-4 w-4 shrink-0 text-[#64748B] transition-transform duration-[120ms]',
-                open && 'rotate-180'
+                'flex min-h-[44px] w-full items-center justify-between gap-2 px-3.5 py-2 text-start masar-chamfer-sm transition-colors duration-[120ms] focus:outline-none',
+                disabled ? 'bg-[#F8FAFC] cursor-not-allowed' : 'bg-[#FFFFFF]'
               )}
-              strokeWidth={1.6}
-            />
-          </button>
+            >
+              {selected ? (
+                <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[3px] bg-[#EEF4FF] font-title text-sm font-bold text-[#003B8E]">
+                      {getArabicMonogram(selected.name)}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-body-sm font-medium text-[#1B2430]">
+                        {selected.name}
+                      </p>
+                      <p className="truncate text-label-sm text-[#54647B]">
+                        {selected.academicRank} — {selected.specialization}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="shrink-0 font-mono text-mono-sm font-semibold text-[#003B8E] tabular-nums">
+                    {selected.localActiveCount + selected.externalActiveCount}/
+                    {selected.maxQuota ?? 7}
+                  </span>
+                </div>
+              ) : (
+                <span className="text-body-md text-[#64748B]">{placeholder}</span>
+              )}
+              <ChevronDown
+                className={cn(
+                  'h-4 w-4 shrink-0 text-[#64748B] transition-transform duration-[120ms]',
+                  open && 'rotate-180'
+                )}
+                strokeWidth={1.6}
+              />
+            </button>
+          </div>
         </Popover.Trigger>
 
         <Popover.Portal>
           <Popover.Content
             align="start"
             sideOffset={6}
-            className="z-50 w-[var(--radix-popover-trigger-width)] min-w-[300px] rounded-xl border border-[#DDE2EA] bg-white shadow-xl"
+            className="z-50 w-[var(--radix-popover-trigger-width)] min-w-[300px] popover-shadow focus:outline-none"
           >
-            <Command className="bg-white rounded-xl">
-              <div className="flex items-center gap-2 border-b border-divider px-3 py-2">
-                <Search className="h-4 w-4 shrink-0 text-on-surface-muted" strokeWidth={1.6} />
-                <Command.Input
-                  placeholder="ابحث بالاسم أو التخصص..."
-                  className="w-full bg-transparent text-body-sm text-on-surface placeholder:text-placeholder focus:outline-none"
-                />
-              </div>
+            <div className="bg-[#D4D8DF] p-px masar-chamfer-md">
+              <Command className="bg-[#FFFFFF] masar-chamfer-md">
+                <div className="flex items-center gap-2 border-b border-divider px-3.5 py-2.5">
+                  <Search className="h-4 w-4 shrink-0 text-on-surface-muted" strokeWidth={1.6} />
+                  <Command.Input
+                    placeholder="ابحث بالاسم أو التخصص..."
+                    className="w-full bg-transparent text-body-sm text-on-surface placeholder:text-placeholder focus:outline-none"
+                  />
+                </div>
 
-              <Command.List className="max-h-72 overflow-y-auto p-1.5">
-                <Command.Empty className="px-3 py-6 text-center text-body-sm text-on-surface-muted">
-                  لم يتم العثور على مشرف مطابق.
-                </Command.Empty>
+                <Command.List className="max-h-72 overflow-y-auto p-2">
+                  <Command.Empty className="px-3 py-6 text-center text-body-sm text-on-surface-muted">
+                    لم يتم العثور على مشرف مطابق.
+                  </Command.Empty>
 
-                {supervisors.map((sup) => {
-                  const maxQuota = sup.maxQuota ?? 7;
-                  const total = sup.localActiveCount + sup.externalActiveCount;
-                  const isLocked = total >= maxQuota;
-                  const isSelected = sup.id === value;
+                  {supervisors.map((sup) => {
+                    const maxQuota = sup.maxQuota ?? 7;
+                    const total = sup.localActiveCount + sup.externalActiveCount;
+                    const isLocked = total >= maxQuota;
+                    const isSelected = sup.id === value;
 
-                  return (
-                    <Command.Item
-                      key={sup.id}
-                      value={`${sup.name} ${sup.specialization} ${sup.academicRank}`}
-                      disabled={isLocked}
-                      onSelect={() => {
-                        if (!isLocked) {
-                          onChange(sup.id);
-                          setOpen(false);
-                        }
-                      }}
-                      className={cn(
-                        'mb-1 flex flex-col gap-1.5 px-2.5 py-2.5 masar-chamfer-sm transition-colors duration-[120ms]',
-                        isLocked
-                          ? 'cursor-not-allowed bg-status-full-cap-bg/70 opacity-85'
-                          : isSelected
-                            ? 'cursor-pointer bg-active-bg'
-                            : 'cursor-pointer hover:bg-surface-hover data-[selected=true]:bg-surface-hover'
-                      )}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex min-w-0 items-center gap-2">
-                          <span
-                            className={cn(
-                              'flex h-7 w-7 shrink-0 items-center justify-center font-headline text-sm font-bold masar-chamfer-xs',
-                              isLocked
-                                ? 'bg-status-full-cap/15 text-status-full-cap'
-                                : 'bg-primary/10 text-primary'
-                            )}
-                          >
-                            {getArabicMonogram(sup.name)}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="truncate text-body-sm font-medium text-on-surface">
-                              {sup.name}
-                            </p>
-                            <p className="truncate text-label-sm text-on-surface-muted">
-                              {sup.academicRank} · {sup.specialization}
-                            </p>
+                    return (
+                      <Command.Item
+                        key={sup.id}
+                        value={`${sup.name} ${sup.specialization} ${sup.academicRank}`}
+                        disabled={isLocked}
+                        onSelect={() => {
+                          if (!isLocked) {
+                            onChange(sup.id);
+                            setOpen(false);
+                          }
+                        }}
+                        className={cn(
+                          'mb-1 flex flex-col gap-1.5 px-2.5 py-2.5 masar-chamfer-sm transition-colors duration-[120ms]',
+                          isLocked
+                            ? 'cursor-not-allowed bg-status-full-cap-bg/75 opacity-85'
+                            : isSelected
+                              ? 'cursor-pointer bg-active-bg'
+                              : 'cursor-pointer hover:bg-surface-hover data-[selected=true]:bg-surface-hover'
+                        )}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span
+                              className={cn(
+                                'flex h-7 w-7 shrink-0 items-center justify-center rounded-[3px] font-title text-sm font-bold',
+                                isLocked
+                                  ? 'bg-status-full-cap/15 text-status-full-cap'
+                                  : 'bg-primary/10 text-primary'
+                              )}
+                            >
+                              {getArabicMonogram(sup.name)}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-body-sm font-medium text-on-surface">
+                                {sup.name}
+                              </p>
+                              <p className="truncate text-label-sm text-on-surface-muted">
+                                {sup.academicRank} · {sup.specialization}
+                              </p>
+                            </div>
                           </div>
+
+                          {isLocked ? (
+                            <span className="inline-flex shrink-0 items-center gap-1 text-label-sm font-semibold text-status-full-cap">
+                              <Lock className="h-3 w-3" strokeWidth={1.6} />
+                              <span>مكتمل السقف الوطني 7/7</span>
+                            </span>
+                          ) : isSelected ? (
+                            <Check className="h-4 w-4 shrink-0 text-primary" strokeWidth={1.8} />
+                          ) : null}
                         </div>
 
-                        {isLocked ? (
-                          <span className="inline-flex shrink-0 items-center gap-1 bg-status-full-cap-bg px-2 py-0.5 text-label-sm font-medium text-status-full-cap border border-status-full-cap/25 masar-chamfer-xs">
-                            <Lock className="h-3 w-3" strokeWidth={1.6} />
-                            <span>مكتمل السقف الوطني 7/7</span>
-                          </span>
-                        ) : isSelected ? (
-                          <Check className="h-4 w-4 shrink-0 text-primary" strokeWidth={1.8} />
-                        ) : null}
-                      </div>
-
-                      <MasarQuotaBar
-                        localCount={sup.localActiveCount}
-                        externalCount={sup.externalActiveCount}
-                        maxQuota={maxQuota}
-                        compact
-                      />
-                    </Command.Item>
-                  );
-                })}
-              </Command.List>
-            </Command>
+                        <MasarQuotaBar
+                          localCount={sup.localActiveCount}
+                          externalCount={sup.externalActiveCount}
+                          maxQuota={maxQuota}
+                          compact
+                        />
+                      </Command.Item>
+                    );
+                  })}
+                </Command.List>
+              </Command>
+            </div>
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>
@@ -216,6 +243,7 @@ export interface MasarDatePickerProps {
   onChange: (isoDate: string) => void;
   placeholder?: string;
   disabled?: boolean;
+  required?: boolean;
   className?: string;
 }
 
@@ -226,9 +254,18 @@ function toIsoDateOnly(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+const ARABIC_SHORT_WEEKDAYS = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'] as const;
+
+function RtlCalendarChevron({ orientation }: ChevronProps) {
+  if (orientation === 'left') {
+    return <ChevronRight className="h-4 w-4" strokeWidth={1.8} />;
+  }
+  return <ChevronLeft className="h-4 w-4" strokeWidth={1.8} />;
+}
+
 /**
  * Saturday-start (weekStartsOn={6}) Arabic RTL date picker powered by Radix Popover + react-day-picker v9.
- * no native browser date input.
+ * Pure white chamfered popover with RTL prev/next arrows and short weekday headers.
  */
 export function MasarDatePicker({
   id,
@@ -239,6 +276,7 @@ export function MasarDatePicker({
   onChange,
   placeholder = 'اختر التاريخ...',
   disabled = false,
+  required = false,
   className,
 }: MasarDatePickerProps) {
   const [open, setOpen] = useState(false);
@@ -256,82 +294,104 @@ export function MasarDatePicker({
           className="block text-label-md font-medium text-on-surface"
         >
           {label}
+          {required && (
+            <span className="ms-1 font-bold text-[#B91C1C]" aria-hidden="true">
+              *
+            </span>
+          )}
         </label>
       )}
       <Popover.Root open={open} onOpenChange={setOpen}>
         <Popover.Trigger asChild>
-          <button
-            id={triggerId}
-            type="button"
-            disabled={disabled}
-            aria-expanded={open}
+          <div
             className={cn(
-              'flex min-h-[42px] w-full items-center justify-between gap-2 rounded-lg border px-3 text-start text-body-md transition-colors duration-[120ms] focus:outline-none',
-              disabled ? 'bg-[#F8FAFC] opacity-60 cursor-not-allowed' : 'bg-white',
+              'p-px masar-chamfer-sm transition-colors duration-[120ms]',
               error
-                ? 'border-[#B91C1C] ring-2 ring-[#B91C1C]/15'
+                ? 'bg-[#B91C1C]'
                 : open
-                  ? 'border-[#003B8E] ring-2 ring-[#003B8E]/15'
-                  : 'border-[#CBD5E1] hover:border-[#003B8E]/60'
+                  ? 'bg-[#003B8E]'
+                  : 'bg-[#D4D8DF] hover:bg-[#003B8E]/60',
+              disabled && 'opacity-60'
             )}
           >
-            <span
+            <button
+              id={triggerId}
+              type="button"
+              disabled={disabled}
+              aria-expanded={open}
+              aria-required={required || undefined}
+              aria-invalid={Boolean(error)}
               className={cn(
-                'truncate',
-                isValidDate ? 'text-[#1B2430] tabular-nums' : 'text-[#64748B]'
+                'flex min-h-[42px] w-full items-center justify-between gap-2 px-3.5 text-start text-body-md masar-chamfer-sm transition-colors duration-[120ms] focus:outline-none',
+                disabled ? 'bg-[#F8FAFC] cursor-not-allowed' : 'bg-[#FFFFFF]'
               )}
             >
-              {isValidDate ? formatArabicDate(selectedDate) : placeholder}
-            </span>
-            <CalendarIcon className="h-4 w-4 shrink-0 text-[#64748B]" strokeWidth={1.6} />
-          </button>
+              <span
+                className={cn(
+                  'truncate',
+                  isValidDate ? 'text-[#1B2430] tabular-nums' : 'text-[#64748B]'
+                )}
+              >
+                {isValidDate ? formatArabicDate(selectedDate) : placeholder}
+              </span>
+              <CalendarIcon className="h-4 w-4 shrink-0 text-[#64748B]" strokeWidth={1.6} />
+            </button>
+          </div>
         </Popover.Trigger>
 
         <Popover.Portal>
           <Popover.Content
             align="start"
             sideOffset={6}
-            className="z-50 w-[310px] rounded-xl border border-[#DDE2EA] bg-white p-4 shadow-xl"
+            className="z-50 w-[312px] popover-shadow focus:outline-none"
           >
-            <DayPicker
-              mode="single"
-              dir="rtl"
-              locale={ar}
-              weekStartsOn={6}
-              selected={isValidDate ? selectedDate : undefined}
-              onSelect={(day) => {
-                if (day) {
-                  onChange(toIsoDateOnly(day));
-                  setOpen(false);
-                }
-              }}
-              classNames={{
-                root: 'w-full text-[#1B2430]',
-                months: 'flex flex-col',
-                month: 'space-y-3',
-                month_caption:
-                  'flex items-center justify-between mb-3 text-sm font-bold text-[#1B2430]',
-                nav: 'flex items-center gap-1.5',
-                button_previous:
-                  'inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#1B2430] hover:bg-[#F1F5F9] transition-colors',
-                button_next:
-                  'inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#1B2430] hover:bg-[#F1F5F9] transition-colors',
-                month_grid: 'w-full border-collapse',
-                weekdays: 'grid grid-cols-7 gap-1 mb-1',
-                weekday:
-                  'text-center text-xs font-semibold text-[#64748B] py-1',
-                week: 'grid grid-cols-7 gap-1',
-                day: 'p-0 text-center',
-                day_button:
-                  'inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-lg font-mono text-sm font-medium tabular-nums text-[#1B2430] hover:bg-[#F1F5F9] transition-colors',
-                selected:
-                  '[&>button]:bg-[#003B8E] [&>button]:text-white [&>button]:font-bold [&>button]:hover:bg-[#002559]',
-                today:
-                  '[&>button]:border-2 [&>button]:border-[#003B8E] [&>button]:text-[#003B8E] [&>button]:font-bold',
-                outside: '[&>button]:text-[#94A3B8] [&>button]:opacity-50',
-                disabled: '[&>button]:opacity-35 [&>button]:cursor-not-allowed',
-              }}
-            />
+            <div className="bg-[#D4D8DF] p-px masar-chamfer-md">
+              <div className="bg-[#FFFFFF] p-4 masar-chamfer-md">
+                <DayPicker
+                  mode="single"
+                  dir="rtl"
+                  locale={ar}
+                  weekStartsOn={6}
+                  selected={isValidDate ? selectedDate : undefined}
+                  onSelect={(day) => {
+                    if (day) {
+                      onChange(toIsoDateOnly(day));
+                      setOpen(false);
+                    }
+                  }}
+                  components={{ Chevron: RtlCalendarChevron }}
+                  formatters={{
+                    formatWeekdayName: (date) => ARABIC_SHORT_WEEKDAYS[date.getDay()] ?? '',
+                  }}
+                  classNames={{
+                    root: 'relative w-full text-[#1B2430]',
+                    months: 'relative flex flex-col',
+                    month: 'space-y-3',
+                    month_caption:
+                      'flex h-9 items-center justify-center px-10 text-sm font-bold text-[#1B2430]',
+                    nav: 'absolute inset-x-0 top-0 z-10 flex items-center justify-between',
+                    button_previous:
+                      'inline-flex h-9 w-9 items-center justify-center rounded-[3px] border border-[#D4D8DF] bg-[#FFFFFF] text-[#1B2430] hover:bg-[#F3F5F8] transition-colors',
+                    button_next:
+                      'inline-flex h-9 w-9 items-center justify-center rounded-[3px] border border-[#D4D8DF] bg-[#FFFFFF] text-[#1B2430] hover:bg-[#F3F5F8] transition-colors',
+                    month_grid: 'w-full border-collapse',
+                    weekdays: 'grid grid-cols-7 gap-1 mb-1',
+                    weekday:
+                      'text-center text-xs font-semibold text-[#54647B] py-1',
+                    week: 'grid grid-cols-7 gap-1',
+                    day: 'p-0 text-center',
+                    day_button:
+                      'inline-flex h-9 w-9 items-center justify-center rounded-[3px] font-mono text-sm font-medium tabular-nums text-[#1B2430] hover:bg-[#EEF4FF] transition-colors',
+                    selected:
+                      '[&>button]:bg-[#003B8E] [&>button]:text-white [&>button]:font-bold [&>button]:hover:bg-[#002559]',
+                    today:
+                      '[&>button]:border [&>button]:border-[#003B8E] [&>button]:text-[#003B8E] [&>button]:font-bold',
+                    outside: '[&>button]:text-[#94A3B8] [&>button]:opacity-50',
+                    disabled: '[&>button]:opacity-35 [&>button]:cursor-not-allowed',
+                  }}
+                />
+              </div>
+            </div>
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>
@@ -373,6 +433,7 @@ export interface MasarTimeRangeProps {
   onEndTimeChange: (time: string) => void;
   slots?: SelectOption[];
   disabled?: boolean;
+  required?: boolean;
   error?: string;
   className?: string;
 }
@@ -388,6 +449,7 @@ export function MasarTimeRange({
   onEndTimeChange,
   slots = DEFAULT_TIME_SLOTS,
   disabled = false,
+  required = false,
   error,
   className,
 }: MasarTimeRangeProps) {
@@ -402,6 +464,11 @@ export function MasarTimeRange({
         <span className="flex items-center gap-1.5 text-label-md font-medium text-on-surface">
           <Clock className="h-3.5 w-3.5 text-on-surface-muted" strokeWidth={1.6} />
           <span>{label}</span>
+          {required && (
+            <span className="font-bold text-[#B91C1C]" aria-hidden="true">
+              *
+            </span>
+          )}
         </span>
       )}
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">

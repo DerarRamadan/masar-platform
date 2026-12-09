@@ -22,6 +22,7 @@ export interface MasarInputProps
   leadingIcon?: ReactNode;
   trailingAction?: ReactNode;
   containerClassName?: string;
+  required?: boolean;
 }
 
 export function MasarInput({
@@ -34,6 +35,7 @@ export function MasarInput({
   trailingAction,
   disabled,
   readOnly,
+  required,
   className,
   containerClassName,
   ...rest
@@ -49,34 +51,47 @@ export function MasarInput({
           className="block text-label-md font-medium text-on-surface"
         >
           {label}
+          {required && (
+            <span className="ms-1 font-bold text-[#B91C1C]" aria-hidden="true">
+              *
+            </span>
+          )}
         </label>
       )}
       <div
         className={cn(
-          'flex min-h-[42px] items-center gap-2 rounded-lg border px-3 transition-colors duration-[120ms]',
-          disabled || readOnly ? 'bg-[#F8FAFC]' : 'bg-white',
+          'p-px masar-chamfer-sm transition-colors duration-[120ms]',
           error
-            ? 'border-[#B91C1C] ring-2 ring-[#B91C1C]/15'
-            : 'border-[#CBD5E1] focus-within:border-[#003B8E] focus-within:ring-2 focus-within:ring-[#003B8E]/15',
+            ? 'bg-[#B91C1C]'
+            : 'bg-[#D4D8DF] focus-within:bg-[#003B8E]',
           disabled && 'opacity-60'
         )}
       >
-        {leadingIcon && (
-          <span className="shrink-0 text-[#64748B]">{leadingIcon}</span>
-        )}
-        <input
-          id={inputId}
-          type={type}
-          disabled={disabled}
-          readOnly={readOnly}
-          aria-invalid={Boolean(error)}
+        <div
           className={cn(
-            'w-full bg-transparent py-2 text-body-md text-[#1B2430] placeholder:text-[#64748B] focus:outline-none disabled:cursor-not-allowed',
-            className
+            'flex min-h-[42px] items-center gap-2 px-3.5 py-2 masar-chamfer-sm',
+            disabled || readOnly ? 'bg-[#F8FAFC]' : 'bg-[#FFFFFF]'
           )}
-          {...rest}
-        />
-        {trailingAction && <span className="shrink-0">{trailingAction}</span>}
+        >
+          {leadingIcon && (
+            <span className="shrink-0 text-[#64748B]">{leadingIcon}</span>
+          )}
+          <input
+            id={inputId}
+            type={type}
+            disabled={disabled}
+            readOnly={readOnly}
+            required={required}
+            aria-required={required || undefined}
+            aria-invalid={Boolean(error)}
+            className={cn(
+              'w-full bg-transparent text-body-md text-[#1B2430] placeholder:text-[#64748B] focus:outline-none disabled:cursor-not-allowed',
+              className
+            )}
+            {...rest}
+          />
+          {trailingAction && <span className="shrink-0">{trailingAction}</span>}
+        </div>
       </div>
       {error ? (
         <p role="alert" className="text-label-sm font-medium text-status-full-cap">
@@ -95,6 +110,7 @@ export interface MasarTextareaProps
   hint?: string;
   error?: string;
   containerClassName?: string;
+  required?: boolean;
 }
 
 export function MasarTextarea({
@@ -104,6 +120,7 @@ export function MasarTextarea({
   error,
   disabled,
   readOnly,
+  required,
   rows = 4,
   className,
   containerClassName,
@@ -120,25 +137,44 @@ export function MasarTextarea({
           className="block text-label-md font-medium text-on-surface"
         >
           {label}
+          {required && (
+            <span className="ms-1 font-bold text-[#B91C1C]" aria-hidden="true">
+              *
+            </span>
+          )}
         </label>
       )}
-      <textarea
-        id={textareaId}
-        rows={rows}
-        disabled={disabled}
-        readOnly={readOnly}
-        aria-invalid={Boolean(error)}
+      <div
         className={cn(
-          'block w-full resize-y rounded-lg border px-3 py-2.5 text-body-md text-[#1B2430] placeholder:text-[#64748B] transition-colors duration-[120ms] focus:outline-none disabled:cursor-not-allowed',
-          disabled || readOnly ? 'bg-[#F8FAFC]' : 'bg-white',
+          'p-px masar-chamfer-sm transition-colors duration-[120ms]',
           error
-            ? 'border-[#B91C1C] ring-2 ring-[#B91C1C]/15'
-            : 'border-[#CBD5E1] focus:border-[#003B8E] focus:ring-2 focus:ring-[#003B8E]/15',
-          disabled && 'opacity-60',
-          className
+            ? 'bg-[#B91C1C]'
+            : 'bg-[#D4D8DF] focus-within:bg-[#003B8E]',
+          disabled && 'opacity-60'
         )}
-        {...rest}
-      />
+      >
+        <div
+          className={cn(
+            'masar-chamfer-sm px-3.5 py-2.5',
+            disabled || readOnly ? 'bg-[#F8FAFC]' : 'bg-[#FFFFFF]'
+          )}
+        >
+          <textarea
+            id={textareaId}
+            rows={rows}
+            disabled={disabled}
+            readOnly={readOnly}
+            required={required}
+            aria-required={required || undefined}
+            aria-invalid={Boolean(error)}
+            className={cn(
+              'block w-full resize-y bg-transparent text-body-md text-[#1B2430] placeholder:text-[#64748B] focus:outline-none disabled:cursor-not-allowed',
+              className
+            )}
+            {...rest}
+          />
+        </div>
+      </div>
       {error ? (
         <p role="alert" className="text-label-sm font-medium text-status-full-cap">
           {error}
@@ -161,13 +197,14 @@ export interface MasarNumericInputProps {
   max?: number;
   step?: number;
   disabled?: boolean;
+  required?: boolean;
   suffix?: string;
   className?: string;
 }
 
 /**
- * Custom numeric input using text inputMode="numeric" + chamfered +/- buttons
- * to guarantee zero browser number spinners.
+ * Custom numeric input using text inputMode="numeric" + chamfered frame
+ * to guarantee zero browser number spinners and 16px bold tabular numbers.
  */
 export function MasarNumericInput({
   id,
@@ -180,6 +217,7 @@ export function MasarNumericInput({
   max = 999,
   step = 1,
   disabled = false,
+  required = false,
   suffix,
   className,
 }: MasarNumericInputProps) {
@@ -208,51 +246,66 @@ export function MasarNumericInput({
           className="block text-label-md font-medium text-on-surface"
         >
           {label}
+          {required && (
+            <span className="ms-1 font-bold text-[#B91C1C]" aria-hidden="true">
+              *
+            </span>
+          )}
         </label>
       )}
       <div
         className={cn(
-          'flex h-11 items-center rounded-lg border px-1.5 transition-colors duration-[120ms]',
-          disabled ? 'bg-[#F8FAFC] opacity-60' : 'bg-white',
+          'p-px masar-chamfer-sm transition-colors duration-[120ms]',
           error
-            ? 'border-[#B91C1C] ring-2 ring-[#B91C1C]/15'
-            : 'border-[#CBD5E1] focus-within:border-[#003B8E] focus-within:ring-2 focus-within:ring-[#003B8E]/15'
+            ? 'bg-[#B91C1C]'
+            : 'bg-[#D4D8DF] focus-within:bg-[#003B8E]',
+          disabled && 'opacity-60'
         )}
       >
-        <button
-          type="button"
-          disabled={disabled || value <= min}
-          onClick={() => onChange(clamp(value - step))}
-          aria-label="إنقاص القيمة"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#F1F5F9] text-lg font-bold text-[#1B2430] transition-colors hover:bg-[#E2E8F0] disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <Minus className="h-4 w-4" strokeWidth={2} />
-        </button>
-
-        <div className="flex flex-1 items-center justify-center gap-1.5 px-2">
-          <input
-            id={inputId}
-            type="text"
-            inputMode="numeric"
-            disabled={disabled}
-            value={String(value)}
-            onChange={handleTextChange}
-            className="w-16 bg-transparent text-center font-mono text-base font-bold text-[#1B2430] tabular-nums focus:outline-none"
-          />
-          {suffix && (
-            <span className="text-xs font-medium text-[#64748B]">{suffix}</span>
+        <div
+          className={cn(
+            'flex h-11 items-center px-1.5 masar-chamfer-sm',
+            disabled ? 'bg-[#F8FAFC]' : 'bg-[#FFFFFF]'
           )}
-        </div>
-
-        <button
-          type="button"
-          disabled={disabled || value >= max}
-          onClick={() => onChange(clamp(value + step))}
-          aria-label="زيادة القيمة"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#F1F5F9] text-lg font-bold text-[#1B2430] transition-colors hover:bg-[#E2E8F0] hover:text-[#003B8E] disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <Plus className="h-4 w-4" strokeWidth={2} />
-        </button>
+          <button
+            type="button"
+            disabled={disabled || value <= min}
+            onClick={() => onChange(clamp(value - step))}
+            aria-label="إنقاص القيمة"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[3px] bg-[#F1F5F9] text-lg font-bold text-[#1B2430] transition-colors hover:bg-[#E2E8F0] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Minus className="h-4 w-4" strokeWidth={2} />
+          </button>
+
+          <div className="flex flex-1 items-center justify-center gap-1.5 px-2">
+            <input
+              id={inputId}
+              type="text"
+              inputMode="numeric"
+              disabled={disabled}
+              required={required}
+              aria-required={required || undefined}
+              aria-invalid={Boolean(error)}
+              value={String(value)}
+              onChange={handleTextChange}
+              className="w-16 bg-transparent text-center font-mono text-base font-bold text-[#1B2430] tabular-nums focus:outline-none"
+            />
+            {suffix && (
+              <span className="text-xs font-medium text-[#64748B]">{suffix}</span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            disabled={disabled || value >= max}
+            onClick={() => onChange(clamp(value + step))}
+            aria-label="زيادة القيمة"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[3px] bg-[#F1F5F9] text-lg font-bold text-[#1B2430] transition-colors hover:bg-[#E2E8F0] hover:text-[#003B8E] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Plus className="h-4 w-4" strokeWidth={2} />
+          </button>
+        </div>
       </div>
       {error ? (
         <p role="alert" className="text-label-sm font-medium text-status-full-cap">
@@ -275,12 +328,13 @@ export interface MasarSelectProps {
   options: SelectOption[];
   placeholder?: string;
   disabled?: boolean;
+  required?: boolean;
   size?: 'sm' | 'md';
   className?: string;
 }
 
 /**
- * Custom Radix Popover select dropdown — no native browser select.
+ * Custom Radix Popover chamfered select dropdown — zero native browser select.
  */
 export function MasarSelect({
   id,
@@ -292,6 +346,7 @@ export function MasarSelect({
   options,
   placeholder = 'اختر خياراً...',
   disabled = false,
+  required = false,
   size = 'md',
   className,
 }: MasarSelectProps) {
@@ -309,96 +364,112 @@ export function MasarSelect({
           className="block text-label-md font-medium text-on-surface"
         >
           {label}
+          {required && (
+            <span className="ms-1 font-bold text-[#B91C1C]" aria-hidden="true">
+              *
+            </span>
+          )}
         </label>
       )}
       <Popover.Root open={open} onOpenChange={setOpen}>
         <Popover.Trigger asChild>
-          <button
-            id={triggerId}
-            type="button"
-            disabled={disabled}
-            aria-expanded={open}
+          <div
             className={cn(
-              'flex w-full items-center justify-between gap-2 rounded-lg border text-start text-[#1B2430] transition-colors duration-[120ms] focus:outline-none',
-              disabled ? 'bg-[#F8FAFC] opacity-60 cursor-not-allowed' : 'bg-white',
+              'p-px masar-chamfer-sm transition-colors duration-[120ms]',
               error
-                ? 'border-[#B91C1C] ring-2 ring-[#B91C1C]/15'
+                ? 'bg-[#B91C1C]'
                 : open
-                  ? 'border-[#003B8E] ring-2 ring-[#003B8E]/15'
-                  : 'border-[#CBD5E1] hover:border-[#003B8E]/60',
-              size === 'sm' ? 'min-h-[36px] px-2.5 text-label-md' : 'min-h-[42px] px-3 text-body-md'
+                  ? 'bg-[#003B8E]'
+                  : 'bg-[#D4D8DF] hover:bg-[#003B8E]/60',
+              disabled && 'opacity-60'
             )}
           >
-            <span
+            <button
+              id={triggerId}
+              type="button"
+              disabled={disabled}
+              aria-expanded={open}
+              aria-required={required || undefined}
+              aria-invalid={Boolean(error)}
               className={cn(
-                'truncate',
-                !selectedOption && 'text-[#64748B]'
+                'flex w-full items-center justify-between gap-2 text-start text-[#1B2430] masar-chamfer-sm transition-colors duration-[120ms] focus:outline-none',
+                disabled ? 'bg-[#F8FAFC] cursor-not-allowed' : 'bg-[#FFFFFF]',
+                size === 'sm' ? 'min-h-[38px] px-3 text-label-md' : 'min-h-[42px] px-3.5 text-body-md'
               )}
             >
-              {selectedOption ? selectedOption.label : placeholder}
-            </span>
-            <ChevronDown
-              className={cn(
-                'h-4 w-4 shrink-0 text-[#64748B] transition-transform duration-[120ms]',
-                open && 'rotate-180'
-              )}
-              strokeWidth={1.6}
-            />
-          </button>
+              <span
+                className={cn(
+                  'truncate',
+                  !selectedOption && 'text-[#64748B]'
+                )}
+              >
+                {selectedOption ? selectedOption.label : placeholder}
+              </span>
+              <ChevronDown
+                className={cn(
+                  'h-4 w-4 shrink-0 text-[#64748B] transition-transform duration-[120ms]',
+                  open && 'rotate-180'
+                )}
+                strokeWidth={1.6}
+              />
+            </button>
+          </div>
         </Popover.Trigger>
 
         <Popover.Portal>
           <Popover.Content
             align="start"
             sideOffset={6}
-            className="z-50 w-[var(--radix-popover-trigger-width)] min-w-[180px] rounded-xl border border-[#DDE2EA] bg-white p-1.5 shadow-xl"
+            className="z-50 w-[var(--radix-popover-trigger-width)] min-w-[200px] popover-shadow focus:outline-none"
           >
-            <div className="max-h-64 overflow-y-auto">
-              {options.length === 0 ? (
-                <p className="px-3 py-2 text-body-sm text-on-surface-muted">
-                  لا توجد خيارات متاحة
-                </p>
-              ) : (
-                <div role="listbox" className="space-y-0.5">
-                  {options.map((opt) => {
-                    const isSelected = opt.value === value;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        role="option"
-                        aria-selected={isSelected}
-                        disabled={opt.disabled}
-                        onClick={() => {
-                          if (!opt.disabled) {
-                            onChange(opt.value);
-                            setOpen(false);
-                          }
-                        }}
-                        className={cn(
-                          'flex w-full items-center justify-between gap-2 px-2.5 py-2 text-start text-body-sm masar-chamfer-xs transition-colors duration-[120ms]',
-                          isSelected
-                            ? 'bg-active-bg font-medium text-primary'
-                            : 'text-on-surface hover:bg-surface-hover',
-                          opt.disabled && 'cursor-not-allowed opacity-45'
-                        )}
-                      >
-                        <div className="min-w-0">
-                          <div className="truncate">{opt.label}</div>
-                          {opt.description && (
-                            <div className="truncate text-label-sm text-on-surface-muted">
-                              {opt.description}
-                            </div>
+            <div className="bg-[#D4D8DF] p-px masar-chamfer-md">
+              <div className="max-h-64 overflow-y-auto bg-[#FFFFFF] p-1.5 masar-chamfer-md">
+                {options.length === 0 ? (
+                  <p className="px-3 py-2 text-body-sm text-on-surface-muted">
+                    لا توجد خيارات متاحة
+                  </p>
+                ) : (
+                  <div role="listbox" className="space-y-0.5">
+                    {options.map((opt) => {
+                      const isSelected = opt.value === value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          disabled={opt.disabled}
+                          onClick={() => {
+                            if (!opt.disabled) {
+                              onChange(opt.value);
+                              setOpen(false);
+                            }
+                          }}
+                          className={cn(
+                            'flex w-full items-center justify-between gap-2 px-3 py-2 text-start text-body-sm masar-chamfer-sm transition-colors duration-[120ms]',
+                            isSelected
+                              ? 'bg-active-bg font-medium text-primary'
+                              : 'text-on-surface hover:bg-surface-hover',
+                            opt.disabled && 'cursor-not-allowed opacity-45'
                           )}
-                        </div>
-                        {isSelected && (
-                          <Check className="h-4 w-4 shrink-0 text-primary" strokeWidth={1.6} />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+                        >
+                          <div className="min-w-0">
+                            <div className="truncate">{opt.label}</div>
+                            {opt.description && (
+                              <div className="truncate text-label-sm text-on-surface-muted">
+                                {opt.description}
+                              </div>
+                            )}
+                          </div>
+                          {isSelected && (
+                            <Check className="h-4 w-4 shrink-0 text-primary" strokeWidth={1.6} />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
           </Popover.Content>
         </Popover.Portal>
@@ -417,31 +488,76 @@ export function MasarSelect({
 export interface MasarDropzoneProps {
   label?: string;
   accept?: string;
+  allowedTypes?: string[];
+  maxSizeMB?: number;
   helperText?: string;
+  error?: string;
+  required?: boolean;
   selectedFileName?: string | null;
   selectedFileSize?: string;
   onFileSelect: (file: File) => void;
   onClear?: () => void;
   disabled?: boolean;
+  compact?: boolean;
   className?: string;
 }
 
 /**
- * Chamfered drag-and-drop file uploader for PDF proposals, confidential blind reviews, and CSV imports.
+ * Chamfered double-wrapper drag-and-drop file uploader with pure white surface.
  */
 export function MasarDropzone({
   label,
   accept = '.pdf,.csv',
-  helperText = 'اسحب الملف وأفلته هنا أو انقر للاختيار (PDF / CSV)',
+  allowedTypes,
+  maxSizeMB = 20,
+  helperText,
+  error,
+  required = false,
   selectedFileName,
   selectedFileSize,
   onFileSelect,
   onClear,
   disabled = false,
+  compact = false,
   className,
 }: MasarDropzoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
+
+  const effectiveAccept = allowedTypes && allowedTypes.length > 0 ? allowedTypes.join(',') : accept;
+  const normalizedAccepts = effectiveAccept
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  const hasPdf = normalizedAccepts.some((t) => t.includes('pdf'));
+  const hasCsv = normalizedAccepts.some((t) => t.includes('csv'));
+  const typeLabel = hasPdf && !hasCsv ? 'PDF' : hasCsv && !hasPdf ? 'CSV' : 'PDF أو CSV';
+  const resolvedHelper =
+    helperText ??
+    `اسحب الملف وأفلته هنا أو انقر للاختيار (${typeLabel} · بحد أقصى ${maxSizeMB} ميجابايت)`;
+  const buttonLabel = `اختيار ملف ${typeLabel}`;
+  const displayError = error ?? localError;
+
+  const validateAndSelect = (file: File) => {
+    setLocalError(null);
+    if (file.size > maxSizeMB * 1024 * 1024) {
+      setLocalError(`حجم الملف يتجاوز الحد الأقصى المسموح (${maxSizeMB} ميجابايت).`);
+      return;
+    }
+    if (normalizedAccepts.length > 0) {
+      const ext = file.name.includes('.') ? `.${file.name.split('.').pop()?.toLowerCase()}` : '';
+      const mime = file.type.toLowerCase();
+      const matches = normalizedAccepts.some(
+        (rule) => rule === ext || (mime && rule === mime) || (rule.endsWith('/*') && mime.startsWith(rule.slice(0, -1)))
+      );
+      if (!matches) {
+        setLocalError(`صيغة الملف غير مدعومة. الصيغ المسموحة: ${typeLabel}.`);
+        return;
+      }
+    }
+    onFileSelect(file);
+  };
 
   const handleDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -449,14 +565,14 @@ export function MasarDropzone({
     if (disabled) return;
     const file = e.dataTransfer.files[0];
     if (file) {
-      onFileSelect(file);
+      validateAndSelect(file);
     }
   };
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      onFileSelect(file);
+      validateAndSelect(file);
     }
     e.target.value = '';
   };
@@ -466,6 +582,11 @@ export function MasarDropzone({
       {label && (
         <span className="block text-label-md font-medium text-on-surface">
           {label}
+          {required && (
+            <span className="ms-1 font-bold text-[#B91C1C]" aria-hidden="true">
+              *
+            </span>
+          )}
         </span>
       )}
       <div
@@ -476,65 +597,111 @@ export function MasarDropzone({
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
         className={cn(
-          'flex flex-col items-center justify-center gap-2 rounded-xl border-[1.5px] border-dashed px-4 py-6 text-center transition-colors duration-[120ms]',
-          dragging
-            ? 'border-[#003B8E] bg-[#EEF4FF]'
-            : 'border-[#CBD5E1] bg-white hover:border-[#003B8E] hover:bg-[#F8FAFC]',
+          'p-px masar-chamfer-md transition-colors duration-[120ms]',
+          displayError
+            ? 'bg-[#B91C1C]'
+            : dragging
+              ? 'bg-[#003B8E]'
+              : 'bg-[#D4D8DF] hover:bg-[#003B8E]/60',
           disabled && 'opacity-55 cursor-not-allowed'
         )}
       >
+        <div
+          className={cn(
+            'bg-[#FFFFFF] masar-chamfer-md',
+            compact ? 'p-3' : 'p-4'
+          )}
+        >
           <input
             ref={inputRef}
             type="file"
-            accept={accept}
+            accept={effectiveAccept}
             disabled={disabled}
+            aria-invalid={Boolean(displayError) || undefined}
             onChange={handleChange}
             className="hidden"
           />
 
-          {selectedFileName ? (
-            <div className="flex w-full max-w-md items-center justify-between gap-3 bg-surface px-3 py-2.5 border border-border masar-chamfer-sm">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <FileText className="h-4 w-4 shrink-0 text-primary" strokeWidth={1.6} />
-                <div className="min-w-0 text-start">
-                  <p className="truncate text-body-sm font-medium text-on-surface">
-                    {selectedFileName}
-                  </p>
-                  {selectedFileSize && (
-                    <p className="font-mono text-mono-sm text-on-surface-muted tabular-nums">
-                      {selectedFileSize}
+          <div
+            className={cn(
+              'border border-dashed transition-colors duration-[120ms]',
+              dragging ? 'border-[#003B8E] bg-[#EEF4FF]/40' : 'border-[#CBD5E1] bg-[#FFFFFF]',
+              compact
+                ? 'flex min-h-[72px] flex-wrap items-center justify-between gap-3 px-4 py-2.5'
+                : 'flex flex-col items-center justify-center gap-2 px-4 py-5 text-center'
+            )}
+          >
+            {selectedFileName ? (
+              <div className="flex w-full items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <FileText className="h-4 w-4 shrink-0 text-[#003B8E]" strokeWidth={1.6} />
+                  <div className="min-w-0 text-start">
+                    <p className="truncate text-body-sm font-medium text-[#1B2430]">
+                      {selectedFileName}
                     </p>
-                  )}
+                    {selectedFileSize && (
+                      <p className="font-mono text-mono-sm text-[#54647B] tabular-nums">
+                        {selectedFileSize}
+                      </p>
+                    )}
+                  </div>
                 </div>
+                {onClear && !disabled && (
+                  <button
+                    type="button"
+                    onClick={onClear}
+                    aria-label="إزالة الملف"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[3px] text-[#54647B] hover:bg-[#F3F5F8] hover:text-[#991B1B]"
+                  >
+                    <X className="h-4 w-4" strokeWidth={1.6} />
+                  </button>
+                )}
               </div>
-              {onClear && !disabled && (
-                <button
-                  type="button"
-                  onClick={onClear}
-                  aria-label="إزالة الملف"
-                  className="flex h-7 w-7 shrink-0 items-center justify-center text-on-surface-muted hover:bg-surface-hover hover:text-status-full-cap masar-chamfer-xs"
-                >
-                  <X className="h-4 w-4" strokeWidth={1.6} />
-                </button>
-              )}
-            </div>
-          ) : (
-            <>
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#003B8E]">
-                <Upload className="h-5 w-5" strokeWidth={1.6} />
-              </div>
-              <p className="text-body-sm text-[#1B2430]">{helperText}</p>
-              <button
-                type="button"
-                disabled={disabled}
-                onClick={() => inputRef.current?.click()}
-                className="mt-1 rounded-lg border border-[#D4D8DF] bg-white px-3.5 py-1.5 text-label-md font-medium text-[#003B8E] hover:bg-[#F3F5F8] disabled:cursor-not-allowed"
-              >
-                اختيار ملف من الجهاز
-              </button>
-            </>
-          )}
+            ) : compact ? (
+              <>
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[3px] bg-[#EEF4FF] text-[#003B8E]">
+                    <Upload className="h-4 w-4" strokeWidth={1.6} />
+                  </div>
+                  <p className="text-body-sm text-[#1B2430]">{resolvedHelper}</p>
+                </div>
+                <span className="inline-flex bg-[#D4D8DF] p-px masar-chamfer-sm shrink-0">
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => inputRef.current?.click()}
+                    className="bg-[#FFFFFF] px-3.5 py-2 text-label-md font-medium text-[#003B8E] masar-chamfer-sm hover:bg-[#F3F5F8] disabled:cursor-not-allowed"
+                  >
+                    {buttonLabel}
+                  </button>
+                </span>
+              </>
+            ) : (
+              <>
+                <div className="flex h-10 w-10 items-center justify-center rounded-[3px] bg-[#EEF4FF] text-[#003B8E]">
+                  <Upload className="h-5 w-5" strokeWidth={1.6} />
+                </div>
+                <p className="text-body-sm text-[#1B2430]">{resolvedHelper}</p>
+                <span className="mt-1 inline-flex bg-[#D4D8DF] p-px masar-chamfer-sm">
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => inputRef.current?.click()}
+                    className="bg-[#FFFFFF] px-3.5 py-2 text-label-md font-medium text-[#003B8E] masar-chamfer-sm hover:bg-[#F3F5F8] disabled:cursor-not-allowed"
+                  >
+                    {buttonLabel}
+                  </button>
+                </span>
+              </>
+            )}
+          </div>
+        </div>
       </div>
+      {displayError && (
+        <p role="alert" className="text-label-sm font-medium text-status-full-cap">
+          {displayError}
+        </p>
+      )}
     </div>
   );
 }

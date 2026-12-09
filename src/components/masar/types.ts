@@ -31,6 +31,7 @@ export interface TableColumn<T> {
 export interface NavItem {
   id: string;
   label: string;
+  mobileLabel?: string;
   href: string;
   icon: ReactNode;
   badge?: string | number;
@@ -85,4 +86,5 @@ export interface ChecklistItem {
   description?: string;
   checked: boolean;
   required?: boolean;
+  autoUpdated?: boolean;
 }
